@@ -1,0 +1,1 @@
+let keymsg='',draft=null,aimsg='',busy=false,aikey='';try{aikey=localStorage.getItem('lkai')||''}catch(e){}
