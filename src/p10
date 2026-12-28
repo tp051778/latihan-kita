@@ -1,0 +1,30 @@
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error?.message||'HTTP '+r.status),{code:r.status});return j}finally{clearTimeout(t)}}
+const why=x=>(x.name==='AbortError'?'Google terlalu lama menjawab. Cek sinyal, lalu coba lagi.':x.code===429?'Jatah gratis sedang habis. Coba lagi beberapa menit.':[400,401,403].includes(x.code)?'Key ditolak Google. Salin ulang key-nya.':x.code>=500?'Server Google sedang sibuk. Coba lagi.':x.code?'Ada masalah di Google.':'Tidak bisa terhubung.')+' ['+(x.code||x.name)+': '+String(x.message).slice(0,120)+']';
+async function readPhoto(b64){const prompt='Ini foto makanan atau label gizi (masakan Indonesia mungkin). Daftar tiap makanan yang terlihat, perkirakan porsinya, kalori k (kkal), protein p, karbohidrat c, lemak f, serat fb, gula g (semua gram) dan natrium na (mg). Jika label gizi, baca angkanya per sajian. Jawab hanya JSON array: [{"n":"nama + porsi","k":0,"p":0,"c":0,"f":0,"fb":0,"g":0,"na":0}] dengan angka perkiraanmu. Jika bukan makanan, jawab [].';
+ let err;for(const model of ['gemini-3.5-flash-lite','gemini-3.8-flash']){try{const j=await gemini(model,{contents:[{parts:[{text:prompt},{inline_data:{mime_type:'image/jpeg',data:b64}}]}],generationConfig:{responseMimeType:'application/json'}});
+   const text=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');let a=JSON.parse(text.replace(/```json|```/g,'').trim());if(!Array.isArray(a))a=a.items||[a];
+   return a.slice(0,15).map(x=>({n:String(x.n).slice(0,80),...Object.fromEntries(NUT.map(q=>[q,r1(Math.max(0,+x[q]||0))]))}))}
+  catch(x){err=x;if([400,401,403].includes(x.code))break}}
+ throw err}
+function wireMeal(){const on=(id,f)=>{const el=$(id);if(el)el.onclick=f};
+ const each=(q,f)=>main.querySelectorAll(q).forEach(b=>b.onclick=()=>f(b));
+ const mark=(q,v,a)=>main.querySelectorAll(q).forEach(b=>b.className=+b.dataset[a]===v?'on':'');
+ each('[data-slot]',b=>{slot=+b.dataset.slot;mark('[data-slot]',slot,'slot')});
+ each('[data-addto]',b=>{slot=+b.dataset.addto;mark('[data-slot]',slot,'slot');$('addbox').scrollIntoView({behavior:'smooth'})});
+ each('[data-copy]',b=>{if(!ready)return;const j=+b.dataset.copy;addMeals(((logs[key(add(sel,-1))]||{}).meals||[]).filter(x=>x.s===j).map(x=>({...x})),j);render()});
+ each('[data-water]',b=>{if(!ready)return;const l=log();l.water=Math.max(0,Math.min(30,(l.water||0)+ +b.dataset.water));save(key());render()});
+ const picks=()=>each('[data-pick]',b=>{if(!ready)return;addMeals([scale(found[+b.dataset.pick],qty)]);qty=1;render()});picks();
+ const find=()=>{$('res').innerHTML=results($('q').value);translate($('res'));picks()};
+ if($('q'))$('q').oninput=find;
+ each('[data-qty]',b=>{qty=+b.dataset.qty;mark('[data-qty]',qty,'qty');find()});
+ each('[data-menu]',b=>{if(!ready)return;const i=+b.dataset.menu,m=MENU[who][i],x=MENUX[who][i];addMeals([{n:m[1],k:m[2],p:m[3],c:x[0],f:x[1],fb:x[2],g:x[3],na:x[4]}],{Pagi:0,Siang:2,Nyemil:3,Malam:4}[m[0]]);render()});
+ on('snap',()=>$('photo').click());
+ if($('photo'))$('photo').onchange=async e=>{const f=e.target.files[0];if(!f)return;e.target.value='';busy=true;aimsg='';draft=null;render();const day=sel,w=who;
+  try{const a=await readPhoto(await shrink(f));if(a.length){draft=a;setTimeout(()=>$('drafts')?.scrollIntoView({behavior:'smooth'}),50)}aimsg=a.length?'':'Tidak terlihat ada makanan.';if(day!==sel||w!==who){sel=day;who=w}}catch(x){aimsg='Gagal membaca. '+why(x)}busy=false;render()};
+ main.querySelectorAll('[data-d]').forEach(i=>i.oninput=()=>draft[+i.dataset.d][i.dataset.f]=i.value);
+ const num=v=>{const n=parseFloat(String(v).replace(',','.'));return n>0?r1(n):0};
+ on('dsave',()=>{if(!ready)return;addMeals(draft.map(x=>({n:x.n,...Object.fromEntries(NUT.map(q=>[q,num(x[q])]))})));draft=null;render()});
+ on('ddrop',()=>{draft=null;render()});
+ on('madd',()=>{const n=$('mn').value.trim();if(!ready||!n)return;addMeals([{n,...Object.fromEntries(NUT.filter(q=>q==='k'||q==='p'||$('m_'+q).value!=='').map(q=>[q,num($('m_'+q).value)]))}]);render()});
+ each('[data-mdel]',b=>{if(!ready)return;const l=log();l.meals.splice(+b.dataset.mdel,1);save(key());render()});
+ on('akedit',()=>{keyedit=true;keymsg='';render()});
