@@ -1,0 +1,41 @@
+const SLOTS=['Sarapan','Snack pagi','Makan siang','Snack sore','Makan malam','Snack malam'];
+const nowSlot=()=>{const h=new Date().getHours();return h<10?0:h<11?1:h<15?2:h<18?3:h<21?4:5};
+let slot=null;const curSlot=()=>slot??nowSlot();
+const meals=()=>((logs[key()]||{}).meals)||[];
+let qty=1,keyedit=false;
+const r1=v=>Math.round(v*10)/10;
+const scale=(x,q)=>{const o={n:(q===1?'':(q===.5?'½ ':q===1.5?'1½ ':q+'× '))+x.n};NUT.forEach(k=>{if(x[k]!=null)o[k]=r1(x[k]*q)});return o};
+const fromFood=f=>({n:f[0],k:f[1],p:f[2],c:f[3],f:f[4],fb:f[5],g:f[6],na:f[7]});
+const sum=(a,q)=>a.reduce((t,x)=>t+(+x[q]||0),0);
+function addMeals(a,at=curSlot()){const l=log();l.meals=[...(l.meals||[]),...a.map(x=>({...x,s:at}))];save(key())}
+function recent(){const seen=new Set(),out=[];Object.values(logs).filter(l=>l.who===who&&l.meals).sort((a,b)=>b.date.localeCompare(a.date)).forEach(l=>[...l.meals].reverse().forEach(m=>{const n=m.n.replace(/^(½|1½|\d+×) /,'');if(n===m.n&&!seen.has(n)&&out.length<40){seen.add(n);const{s,...rest}=m;out.push(rest)}}));return out}
+let found=[];
+function results(q){const t=q.trim().toLowerCase(),r=recent();found=t?[...r,...FOOD.map(fromFood).filter(f=>!r.some(x=>x.n===f.n))].filter(x=>x.n.toLowerCase().includes(t)).slice(0,8):r.slice(0,6);
+ if(!found.length)return t?'<p class="mut">Tidak ketemu. Isi manual di bawah.</p>':'<p class="mut">Makanan yang pernah dicatat akan muncul di sini.</p>';
+ return (t?'':'<p style="margin:8px 0 0"><small>Terakhir dimakan</small></p>')+found.map((x,i)=>`<div class="li"><span>${esc(x.n)}<br><small>${Math.round(x.k*qty)} kkal · ${r1(x.p*qty)} g protein</small></span><button data-pick="${i}" aria-label="Tambah">＋</button></div>`).join('')}
+function ring(eaten,goal){const left=goal-eaten,C=2*Math.PI*52,fill=Math.min(1,eaten/goal)*C;
+ return `<div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/>${fill?`<circle cx="60" cy="60" r="52" class="v${left<0?' over':''}" stroke-dasharray="${fill} ${C}" transform="rotate(-90 60 60)"/>`:''}</svg><div><b>${Math.abs(Math.round(left))}</b><small>${left<0?'kkal lebih':'kkal tersisa'}</small></div></div>`}
+const nbar=(n,v,max,u,limit)=>`<div class="row" style="justify-content:space-between"><small>${n}</small><small>${Math.round(v)} / ${max} ${u}</small></div><div class="meter${limit&&v>max?' over':''}"><span style="width:${Math.min(100,v/max*100)}%"></span></div>`;
+function weekly(){const days=[6,5,4,3,2,1,0].map(i=>add(sel,-i)),data=days.map(d=>(logs[key(d)]||{}).meals||[]),used=data.filter(a=>a.length),g=DAY[who];
+ let h='<div class="c"><b>Rekap 7 hari</b>';
+ if(!used.length)return h+'<p class="mut">Muncul setelah ada catatan makan.</p></div>';
+ const tot=data.map(a=>sum(a,'k')),max=Math.max(g[0],...tot),avg=q=>Math.round(used.reduce((t,a)=>t+sum(a,q),0)/used.length);
+ h+=`<div class="bars">${days.map((d,i)=>`<div><b>${tot[i]?Math.round(tot[i]):''}</b><span style="height:${Math.round(tot[i]/max*100)}px"></span>${dt(d).getDate()}/${dt(d).getMonth()+1}</div>`).join('')}</div>`;
+ h+=`<p><small>Rata-rata per hari yang dicatat</small></p><div class="macros">${[['Kalori',avg('k'),'kkal'],['Protein',avg('p'),'g'],['Karbo',avg('c'),'g'],['Lemak',avg('f'),'g']].map(([n,v,u])=>`<div><b>${v}</b><small>${u}</small><small>${n}</small></div>`).join('')}</div>`;
+ h+=`<p><small>Hari capai protein</small> <b>${used.filter(a=>sum(a,'p')>=g[1]*.9).length} / ${used.length}</b></p></div>`;return h}
+function meal(){const m=meals(),g=DAY[who],t=NUT.map(q=>sum(m,q)),water=(logs[key()]||{}).water||0,prev=(logs[key(add(sel,-1))]||{}).meals||[];
+ let h=`<p class="mut" id="st">${esc(status)}</p><div class="c"><div class="row" style="gap:14px;flex-wrap:nowrap">${ring(t[0],g[0])}<div style="flex:1;min-width:0">${nbar('Protein',t[1],g[1],'g')}${nbar('Karbo',t[2],g[2],'g')}${nbar('Lemak',t[3],g[3],'g')}</div></div>
+ <p><small>Dimakan</small> <b>${Math.round(t[0])}</b> <small>dari</small> <b>${g[0]}</b> <small>kkal</small></p>${nbar('Serat (minimal)',t[4],g[4],'g')}${nbar('Gula (batas)',t[5],g[5],'g',1)}${nbar('Natrium (batas)',t[6],g[6],'mg',1)}<small>Semua angka perkiraan.</small>${m.some(x=>x.c==null)?'<br><small>Sebagian catatan lama belum punya data karbo dan lemak.</small>':''}</div>`;
+ h+='<div class="c">'+SLOTS.map((n,j)=>{const it=m.map((x,i)=>[x,i]).filter(([x])=>x.s===j),before=prev.filter(x=>x.s===j);
+  return `<div class="slot"><div class="row" style="justify-content:space-between"><span><b>${n}</b>${it.length?` <small>${Math.round(sum(it.map(x=>x[0]),'k'))} kkal</small>`:''}</span><button data-addto="${j}" aria-label="Tambah">＋</button></div>${it.map(([x,i])=>li(x,i)).join('')}${!it.length&&before.length?`<button class="copy" data-copy="${j}">Salin kemarin</button>`:''}</div>`}).join('')
+  +(m.some(x=>x.s==null)?'<div class="slot"><b>Lainnya</b>'+m.map((x,i)=>x.s==null?li(x,i):'').join('')+'</div>':'')+'</div>';
+ h+=`<div class="c" id="addbox"><b>Tambah makanan</b><div class="chips" id="slots">${SLOTS.map((n,i)=>`<button data-slot="${i}" class="${curSlot()===i?'on':''}">${n}</button>`).join('')}</div>`;
+ h+=aikey?`<div class="chips"><button id="snap" class="on go" ${busy?'disabled':''}>${busy?'Membaca… (maks. 1 menit)':'📷 Foto makanan / label gizi'}</button></div>`:'<p><small>Untuk foto: aktifkan dulu di Pengaturan (ikon ⚙️).</small></p>';
+ h+=`<p class="mut">${esc(aimsg)}</p>`;
+ if(draft)h+='<div id="drafts"><small>Cek dan betulkan sebelum disimpan. Waktu makan bisa diganti di atas.</small>'+draft.map((x,i)=>`<div class="dr"><input class="txt" data-d="${i}" data-f="n" value="${esc(x.n)}" aria-label="Nama"><div class="nine">${NUT.map((q,j)=>`<label><small>${LAB[j]}</small><input class="txt" data-d="${i}" data-f="${q}" inputmode="decimal" value="${esc(x[q]??'')}"></label>`).join('')}</div></div>`).join('')+'<div class="chips"><button id="dsave" class="on">Simpan</button><button id="ddrop">Buang</button></div></div>';
+ h+=`<input class="txt" id="q" type="search" placeholder="Cari makanan…" autocomplete="off"><div class="chips" id="qty"><small>Porsi</small>${[.5,1,1.5,2].map(q=>`<button data-qty="${q}" class="${qty===q?'on':''}">${q===.5?'½':q===1.5?'1½':q}×</button>`).join('')}</div><div id="res">${results('')}</div>`;
+ h+=`<details><summary>Isi manual</summary><input class="txt" id="mn" placeholder="Nama makanan"><div class="nine">${NUT.map((q,j)=>`<label><small>${LAB[j]}</small><input class="txt" id="m_${q}" inputmode="decimal"></label>`).join('')}</div><button id="madd" style="margin-top:8px">Tambah</button></details></div>`;
+ h+=`<div class="c"><div class="row" style="justify-content:space-between"><b>Air minum</b><span><b>${water}</b> <small>/ ${CUPS[who]} gelas</small></span></div><div class="meter"><span style="width:${Math.min(100,water/CUPS[who]*100)}%"></span></div><div class="row"><button data-water="-1" aria-label="Kurangi air">−</button><button data-water="1" class="on">＋ 1 gelas (250 ml)</button></div></div>`;
+ h+=`<div class="c"><details data-x="_m"${openx._m?' open':''}><summary>Saran menu</summary>${menuCard()}</details></div>`;
+ return h}
+const keyCard=()=>aikey&&!keyedit?`<div class="c"><b>Baca foto</b> <small>✓ aktif</small><p id="akm" role="status"><b>${keymsg}</b></p><button id="akedit">Ganti key</button></div>`
