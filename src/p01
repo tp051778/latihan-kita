@@ -156,7 +156,7 @@ walk:['Treadmill incline 15, speed 3. Jangan pegangan. Masih bisa bicara satu ka
 let lang='id';try{lang=localStorage.getItem('lklang')||'id'}catch(e){}
 const EN={'Latihan':'Workout','Makan':'Food','Progres':'Progress','Program':'Program','Istirahat':'Rest','Core + cardio':'Core + cardio','Full body bodyweight':'Full body bodyweight',
 'gerakan':'exercises','menit':'minutes','±60':'±60','Hari tanpa latihan.':'No training today.','Jadwal bersama PT':'PT session day','Program mulai 4 Januari.':'The program starts 4 January.',
-'Pemanasan 6 menit':'6 minute warm up','Treadmill 3 menit, lalu squat, glute bridge, arm circle, cat-cow.':'3 minutes on the treadmill, then squats, glute bridges, arm circles, cat-cow.',
+'Pemanasan 3 menit':'3 minute warm up','Squat, glute bridge, arm circle, cat-cow. Treadmill-nya di akhir sesi.':'Squats, glute bridges, arm circles, cat-cow. The treadmill comes at the end.',
 'Peregangan 6 menit':'6 minute stretch','Hip flexor, hamstring, figure 4, dada, lat. 30 detik per sisi.':'Hip flexor, hamstring, figure 4, chest, lats. 30 seconds per side.',
 'Istirahat juga bagian dari program. Jalan santai boleh.':'Rest is part of the program. An easy walk is fine.','tanpa beban':'bodyweight','saran awal':'starting suggestion','naik, target tercapai':'up, target reached','turun 10%':'down 10%','ulangi beban terakhir':'repeat last weight',
 'Ganti ke barbel':'Switch to barbell','Ganti ke dumbel':'Switch to dumbbell','− set':'− set','+ set':'+ set','Hapus':'Remove','Ganti':'Replace','Balikkan':'Undo','Catatan (mis. setelan kursi)':'Note (e.g. seat setting)',
