@@ -1,0 +1,30 @@
+  cfg={url,key,code};$('sm').textContent='Menyambung…';try{const have=new Set((await rpc('lk_get',{})).map(x=>x.id));localStorage.setItem('lkcfg',JSON.stringify(cfg));for(const k in logs)if(!have.has(k))dirty[k]=++rev;keep();await sync();$('sm').textContent=status}catch(e){cfg=null;$('sm').textContent='Gagal: '+e.message}};
+ if($('exp'))$('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({...logs,[KK]:undefined})],{type:'application/json'}));a.download='latihan-kita-'+today+'.json';a.click()};
+ if($('imp'))$('imp').onclick=()=>$('file').click();
+ if($('file'))$('file').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());const ok=d&&Object.entries(d).every(([k,v])=>/^[ak]_\d{4}-\d\d-\d\d$/.test(k)&&v&&v.ex);if(!ok)throw 0;const good=cleanAll(d);Object.assign(logs,good);for(const k in good)dirty[k]=Date.now();keep();sync();$('msg').textContent='Data dipulihkan.'}catch(x){$('msg').textContent='File tidak bisa dibaca sebagai cadangan.'}};
+ translate(head);translate(main);translate($('nav'));translate($('timer'));
+ if($('pick'))$('pick').onchange=e=>{pick=e.target.value;render()};
+ main.querySelectorAll('[data-swap]').forEach(b=>b.onclick=()=>{if(!ready)return;const l=log();l.swap=l.swap||{};l.swap[b.dataset.swap]=b.dataset.bar==='1';save(key());render()});
+ main.querySelectorAll('.set').forEach(row=>{const id=row.dataset.ex,i=+row.dataset.i;
+  const slot=()=>{const l=log(),a=l.ex[id]||(l.ex[id]=[]);for(let j=0;j<=i;j++)a[j]=a[j]||{kg:'',reps:'',ok:false};return a[i]};
+  row.querySelectorAll('input').forEach(inp=>{inp.disabled=!ready;inp.oninput=()=>{slot()[inp.dataset.f]=inp.value.replace(',','.');save(key())}});
+  row.querySelector('[data-ok]').onclick=e=>{if(!ready)return;const s=slot();s.ok=!s.ok;const r=row.querySelector('[data-f="reps"]'),k=row.querySelector('[data-f="kg"]');
+   if(s.ok){if(!s.reps)s.reps=r.value=r.dataset.def;if(k&&!s.kg)s.kg=k.value=String(r.dataset.kg);if(+row.dataset.rest)rest(+row.dataset.rest)}
+   e.currentTarget.className=s.ok?'on':'';e.currentTarget.setAttribute('aria-pressed',s.ok);save(key())}});
+ if($('fin'))$('fin').onclick=()=>{if(!ready)return;const l=log();l.done=!l.done;save(key());render()}}
+let end=0,tick;
+function rest(sec){end=Date.now()+sec*1000;$('timer').hidden=false;clearInterval(tick);const f=()=>{const left=Math.max(0,Math.ceil((end-Date.now())/1000));$('tl').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');if(!left){clearInterval(tick);$('tl').textContent=lang==='en'?'done, go':'selesai, lanjut';navigator.vibrate&&navigator.vibrate(300)}};f();tick=setInterval(f,250)}
+$('plus').onclick=()=>rest(Math.max(0,(end-Date.now())/1000)+15);$('stop').onclick=()=>{clearInterval(tick);$('timer').hidden=true};
+if(document.addEventListener)document.addEventListener('visibilitychange',()=>{const n=iso(new Date());if(!document.hidden&&n!==today){if(sel===today){sel=n;draft=null}today=n;render()}});
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(!still)requestAnimationFrame(function a(ms){const u=(1-Math.cos(ms/3200*2*Math.PI))/2;for(const el of live){const r=el.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight)el.innerHTML=frame(el.dataset.fig,u)}requestAnimationFrame(a)});
+function local(){try{logs=cleanAll(JSON.parse(localStorage.getItem('lk')))}catch(e){}ready=true;status=cfg?'Menyinkronkan…':'Tersimpan di HP ini saja';render();if(cfg){sync();addEventListener('online',sync);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()})}}
+render();
+if(typeof navigator!=='undefined'&&navigator.serviceWorker&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{});
+(async()=>{try{store=window.claude?await window.claude.use('db'):null}catch(e){store=null}
+ if(!store)return local();
+ store.collection('logs').onSnapshot(q=>{const next={};q.docs.forEach(x=>{const c=cleanAll({[x.id]:x.data()})[x.id];if(c)next[x.id]=c});
+  for(const k in timers)if(logs[k]&&next[k])next[k]=logs[k];logs=next;
+  if(!q.metadata?.fromCache){const first=!ready;ready=true;status='Data tersinkron';if(first||!main.contains(document.activeElement)||document.activeElement.tagName!=='INPUT')render()}},
+  ()=>{status='Data tidak bisa dibaca. Muat ulang halaman.';render()})})();
+</script></body></html>
