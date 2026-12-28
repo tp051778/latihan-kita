@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self' https://*.supabase.co https://generativelanguage.googleapis.com; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Latihan Kita</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Latihan Kita">
+<meta name="claude:search" content="Workout tracker for two people training together. Log weight and reps for each set, use the rest timer, see animated exercise figures, a muscle map and progress bar charts. A gym log app in Indonesian, similar to Hevy.">
+<style>
+/* deep pine header, coral action, mint-tinted paper; one column, bottom tabs */
+:root{--bg:#f1f5f2;--card:#fff;--fg:#14261f;--mut:#5d7068;--head:#14463a;--hfg:#f2fbf6;--acc:#e4573d;--soft:#dfeae4;--body:#c3d3cb;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a16;--card:#18261f;--fg:#e6f1eb;--mut:#97aca2;--head:#123a30;--hfg:#eefaf4;--acc:#ff7a5f;--soft:#22342b;--body:#3a5248;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1a16;--card:#18261f;--fg:#e6f1eb;--mut:#97aca2;--head:#123a30;--hfg:#eefaf4;--acc:#ff7a5f;--soft:#22342b;--body:#3a5248;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,sans-serif;padding-bottom:150px}
+h1,h2,h3,.big{font-family:Sora,system-ui,sans-serif;margin:0;text-wrap:balance}h2{font-size:17px;margin:18px 0 8px}
+button,input,select{font:inherit;color:inherit}button{border:0;background:var(--soft);border-radius:12px;padding:9px 13px;cursor:pointer}button.on{background:var(--acc);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header{background:var(--head);color:var(--hfg);padding:14px 16px 20px;border-radius:0 0 26px 26px}header button{background:#ffffff1c;color:var(--hfg)}header button.on{background:var(--acc)}
+.w{max-width:620px;margin:auto}main{max-width:620px;margin:auto;padding:0 16px}
+.row{display:flex;gap:6px;align-items:center}.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:14px 0}.wk button{padding:6px 0;font-size:12px;line-height:1.3}.wk b{display:block;font-size:17px}.wk i{display:block;height:6px;width:6px;margin:2px auto 0;border-radius:3px}.wk i.d{background:#8ee0b4}
+.hero{display:flex;justify-content:space-between;gap:10px}.hero h1{font-size:28px}.hero .big{font-size:26px;color:#ffc2a8}.hero svg{width:130px;flex:none}
+.c{background:var(--card);border-radius:18px;padding:12px;margin:10px 0}.ex{display:grid;grid-template-columns:104px 1fr;gap:10px;align-items:center}.fig{background:#fdf1e7;border-radius:12px}.fig svg{display:block;width:100%}
+small,.mut{color:var(--mut)}.set{display:grid;grid-template-columns:28px 1fr 1fr 54px;gap:6px;margin-top:6px;align-items:center;font-variant-numeric:tabular-nums}
+.set input{width:100%;min-width:0;padding:8px;border-radius:10px;border:1px solid var(--body);background:var(--bg);text-align:center;font-size:16px}
+nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:596px;margin:auto;background:var(--head);border-radius:22px;display:flex;padding:6px;gap:4px}nav button{flex:1;background:none;color:var(--hfg)}nav button.on{background:var(--acc)}
+#timer{position:fixed;left:12px;right:12px;bottom:76px;max-width:596px;margin:auto;background:var(--card);border:2px solid var(--acc);border-radius:18px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}#timer[hidden]{display:none}#timer b{font-size:24px;font-variant-numeric:tabular-nums}
+.bars{display:flex;align-items:flex-end;gap:6px;height:170px;overflow-x:auto}.bars div{flex:1;min-width:30px;max-width:56px;text-align:center;font-size:11px}.bars span{display:block;background:var(--acc);border-radius:6px 6px 0 0;margin:2px 0}
+select{width:100%;padding:10px;border-radius:12px;border:1px solid var(--body);background:var(--card);font-size:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.txt{width:100%;padding:10px;border-radius:10px;border:1px solid var(--body);background:var(--bg);font-size:16px;margin-top:6px}
+.meter{height:10px;border-radius:5px;background:var(--soft);overflow:hidden;margin:4px 0 10px}.meter span{display:block;height:100%;background:var(--acc)}
+.li button{white-space:nowrap}.day{width:100%;background:none;border-radius:0;padding:10px 0}.day span:first-child{width:62px;text-align:left}.go{width:100%;padding:14px}.nums{display:flex;justify-content:space-between;margin:10px 0}.nums .big{font-size:24px}.moods{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:8px}.moods button{padding:8px 0}.moods span{font-size:24px;display:block}.moods small{font-size:11px;color:inherit}nav button{padding:9px 2px;font-size:13px}.li{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--soft)}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.draft{display:grid;grid-template-columns:1fr 70px 60px;gap:6px}.draft .txt{min-width:0}
+details{margin-top:8px}summary{cursor:pointer;color:var(--mut)}details p{margin:6px 0 0}
+.ring{position:relative;width:118px;height:118px;flex:none}.ring svg{width:100%;height:100%}.ring circle{fill:none;stroke:var(--soft);stroke-width:11}.ring .v{stroke:var(--acc);stroke-linecap:round}.ring .over,.meter.over span{stroke:#c62828;background:#c62828}.ring div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.ring b{font-size:24px}
+.slot{padding:8px 0;border-top:1px solid var(--soft)}.slot:first-child{border-top:0}.copy{margin-top:6px;font-size:13px}.nine{display:grid;grid-template-columns:repeat(3,1fr);gap:0 6px}.nine label{min-width:0}.nine .txt{width:100%;min-width:0}.dr{border-top:1px solid var(--soft);padding:8px 0}.macros{display:grid;grid-template-columns:repeat(4,1fr);text-align:center}.macros small{display:block}
+</style><link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&display=swap" rel="stylesheet"></head><body>
+<header><div class="w" id="head"><h1>Latihan Kita</h1></div></header><main id="main"></main>
+<input type="file" id="photo" accept="image/*" hidden><div id="timer" hidden><span>Istirahat <b id="tl"></b></span><span class="row"><button id="plus">+15 dtk</button><button id="stop">Lewati</button></span></div>
+<nav id="nav"></nav>
+<script>
+/* ---- figure engine ---- */
+const R=Math.PI/180,FL=180;
+function ik(A,B,a,b,s){let dx=B[0]-A[0],dy=B[1]-A[1],d=Math.hypot(dx,dy)||.01,u=[dx/d,dy/d],D=Math.max(Math.abs(a-b)+.01,Math.min(a+b-.01,d)),base=Math.atan2(u[1],u[0]),off=Math.acos(Math.max(-1,Math.min(1,(a*a+D*D-b*b)/(2*a*D))));return[[A[0]+a*Math.cos(base+s*off),A[1]+a*Math.sin(base+s*off)],[A[0]+u[0]*D,A[1]+u[1]*D]]}
+const L=(a,c='#2f3a4a',w=9)=>`<path d="M${a.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const C=(p,r,f='#2f3a4a')=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r}" fill="${f}"/>`;
+const Q=(x,y,w,h,f='#8a93a6')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${f}"/>`;
+const bar=p=>C(p,14,'#59647a')+C(p,4,'#dfe3ea'),db=p=>L([[p[0]-8,p[1]],[p[0]+8,p[1]]],'#59647a',5)+Q(p[0]-11,p[1]-6,6,12,'#59647a')+Q(p[0]+5,p[1]-6,6,12,'#59647a'),cable=(a,b)=>L([a,b],'#8a93a6',2)+C(a,6,'#8a93a6')+C(b,4,'#59647a');
+function side(p){const h=p.h,t=p.t*R,dir=[Math.sin(t),-Math.cos(t)],s=[h[0]+48*dir[0],h[1]+48*dir[1]],ht=(p.t+(p.hd||0))*R,head=[s[0]+17*Math.sin(ht),s[1]-17*Math.cos(ht)];
+const f=p.f,g=p.g||p.f,m=p.m,n=p.n||p.m,[k1,a1]=ik(h,f,40,40,p.kb??-1),[k2,a2]=ik(h,g,40,40,p.gb??p.kb??-1),[e1,w1]=ik(s,m,27,26,p.eb??1),[e2,w2]=ik(s,n,27,26,p.nb??p.eb??1);
+const foot=(a,an)=>{const x=(an??0)*R;return L([a,[a[0]+13*Math.cos(x),a[1]+13*Math.sin(x)]],'#2f3a4a',7)};
+return{J:{h,s,a1,w1,w2},far:L([s,e2,w2],'#9aa5b8',7)+L([h,k2,a2],'#9aa5b8',8)+foot(a2,p.gfa??p.fa),fig:L([h,s],'#2f3a4a',13)+C(head,10)+L([h,k1,a1])+foot(a1,p.fa)+L([s,e1,w1],'#e0704f',8)}}
+function front(p){const cx=120,hy=p.hy,sy=p.sy??hy-48,hip=[[cx+10,hy],[cx-10,hy]],sh=[[cx+17,sy],[cx-17,sy]],mir=q=>[2*cx-q[0],q[1]],J={};let legs='',arms='';
+for(let i=0;i<2;i++){const sg=i?-1:1,a=i?mir(p.f):p.f,w=i?mir(p.m):p.m;const k=p.k?(i?mir(p.k):p.k):ik(hip[i],a,40,40,-sg)[0];const e=p.e?(i?mir(p.e):p.e):ik(sh[i],w,27,26,-sg)[0];J['k'+i]=k;J['w'+i]=w;legs+=L([hip[i],k,a])+L([a,[a[0]+sg*7,a[1]]],'#2f3a4a',7);arms+=L([sh[i],e,w],'#e0704f',8)}
+return{J,far:'',fig:legs+`<path d="M${sh[0]}L${sh[1]}L${hip[1]}L${hip[0]}Z" fill="#2f3a4a" stroke="#2f3a4a" stroke-width="9" stroke-linejoin="round"/>`+C([cx,sy-18],10)+arms}}
+const mix=(a,b,u)=>Array.isArray(a)?a.map((v,i)=>mix(v,b[i],u)):typeof a==='number'&&typeof b==='number'?a+(b-a)*u:u<.5?a:b;
+const S={h:[112,96],t:2,f:[112,175],m:[114,100]},X={};
+const d=(id,a,b,eq,v)=>X[id]={a,b,eq,v};
+const seat=(x,y)=>Q(x-20,y+7,40,8)+L([[x,y+15],[x,182]],'#8a93a6',6);
+d('goblet',{...S,h:[112,96],t:4,m:[134,72]},{h:[88,135],t:32,m:[134,108]},J=>({front:db(J.w1)}));
+d('squat',{...S,t:5,m:[108,52],eb:1},{h:[86,136],t:36,m:[123,93]},J=>({front:bar([J.s[0]-7,J.s[1]+1])}));
+const rdl=[{...S,m:[118,100]},{h:[90,104],t:72,m:[134,130]}];d('rdl_db',...rdl,J=>({front:db(J.w1)}));d('rdl_bb',...rdl,J=>({front:bar(J.w1)}));
+d('legpress',{h:[80,150],t:-48,f:[140,120],fa:-55,m:[88,148]},{f:[106,134]},J=>({back:L([[35,116],[84,160],[100,160]],'#8a93a6',10),front:L([[J.a1[0]-8,J.a1[1]-24],[J.a1[0]+20,J.a1[1]+14]],'#59647a',8)}));
+d('legcurl',{h:[90,128],t:-10,f:[168,134],fa:-80,m:[108,120]},{f:[108,166],fa:-10},J=>({back:Q(72,135,56,8)+L([[78,80],[86,132]],'#8a93a6',9),front:C(J.a1,7,'#59647a')}));
+d('calf',{h:[112,90],t:2,f:[112,169],fa:20,m:[132,62]},{h:[113,80],f:[116,159],fa:65,m:[133,54]},()=>({back:Q(116,172,32,10)}));
+const db0={h:[120,166],t:-90,f:[160,126],g:[160,126],m:[72,113],n:[72,113],fa:0};
+d('deadbug',db0,{g:[196,164],m:[22,156]},()=>({back:Q(20,174,190,8)}));
+d('plank',{h:[118,148],t:80,f:[44,174],fa:60,m:[191,172]},{h:[118,146]});
+const bench=[{h:[138,128],t:-90,f:[172,175],m:[92,76],eb:-1},{m:[104,116]}],bq=()=>Q(66,135,92,9)+L([[80,144],[80,182]],'#8a93a6',6)+L([[146,144],[146,182]],'#8a93a6',6);
+d('bench_db',...bench,J=>({back:bq(),front:db(J.w1)}));d('bench_bb',...bench,J=>({back:bq(),front:bar(J.w1)}));
+d('cablerow',{h:[80,140],t:14,f:[142,160],fa:-70,m:[144,112]},{t:-4,m:[90,112]},J=>({back:seat(80,140),front:cable([200,120],J.w1)}));
+d('pulldown',{h:[100,138],t:-8,f:[140,175],m:[112,42]},{t:-14,m:[104,88]},J=>({back:seat(100,138),front:cable([118,8],J.w1)}));
+d('press_db',{h:[100,138],t:-3,f:[140,175],m:[113,80]},{m:[108,38]},J=>({back:seat(100,138),front:db(J.w1)}));
+d('press_bb',{...S,m:[128,52]},{m:[115,0]},J=>({front:bar(J.w1)}));
+const fr={hy:96,f:[131,175]};
+d('lateral',{...fr,m:[143,99],e:[141,73]},{m:[189,56],e:[164,55]},J=>({front:db(J.w0)+db(J.w1)}),'front');
+d('facepull',{...S,t:-4,g:[96,175],m:[158,48],eb:-1},{m:[114,36]},J=>({front:cable([212,34],J.w1)}));
+d('pushdown',{...S,t:10,m:[138,71]},{m:[124,101]},J=>({front:cable([150,4],J.w1)}));
+d('hammer',{...S,m:[114,101]},{m:[134,59]},J=>({front:db(J.w1)}));
+d('curl',{...S,m:[118,100]},{m:[133,58]},J=>({front:bar(J.w1)}));
+const ht=[{h:[118,162],t:-52,f:[160,175],m:[124,150],eb:-1},{h:[121,136],t:-88,m:[127,126]}],hb=()=>Q(52,138,38,12)+Q(58,150,26,32);
+d('thrust_db',...ht,J=>({back:hb(),front:db([J.h[0]+2,J.h[1]-10])}));d('thrust_bb',...ht,J=>({back:hb(),front:bar([J.h[0],J.h[1]-9])}));
+d('split',{h:[108,104],t:4,f:[138,175],g:[68,166],gfa:70,gb:-1,m:[111,108]},{h:[106,134],t:10,m:[115,138]},J=>({front:db(J.w1)}));
+d('legext',{h:[92,126],t:-10,f:[134,164],fa:0,m:[108,126]},{f:[171,124],fa:-80},J=>({back:Q(74,133,56,8)+L([[80,78],[88,130]],'#8a93a6',9),front:C(J.a1,7,'#59647a')}));
+d('backext',{h:[112,108],t:130,f:[55,165],fa:45,m:[132,124]},{t:52,m:[134,96]},()=>({back:L([[94,126],[116,110]],'#8a93a6',11)+L([[108,120],[108,182]],'#8a93a6',6)}));
+const ab={hy:125,sy:77,f:[136,175],m:[140,126],k:[136,135]},abq=()=>({back:Q(100,70,40,62,'#8a93a655')+Q(92,130,56,9)});
+d('abduct',{...ab,k:[132,137],f:[134,175]},{k:[162,137],f:[156,175]},abq,'front');d('adduct',{...ab,k:[162,137],f:[156,175]},{k:[132,137],f:[134,175]},abq,'front');
+d('sideplank',{h:[112,158],t:70,f:[40,176],m:[186,176],n:[150,90]},{h:[112,148],t:66});
+const row={h:[92,108],t:78,f:[100,175],g:[76,175],m:[139,148],n:[152,126],nb:1};
+d('row_db',row,{m:[112,114]},J=>({back:Q(140,130,54,9),front:db(J.w1)}));d('row_bb',{h:[92,108],t:65,f:[104,175],m:[137,142]},{m:[111,116]},J=>({front:bar(J.w1)}));
+d('incline',{h:[132,142],t:-48,f:[170,175],m:[108,62]},{m:[120,104]},J=>({back:L([[86,108],[130,149]],'#8a93a6',10)+Q(128,149,30,8),front:db(J.w1)}));
+d('straight',{...S,h:[104,98],t:24,f:[106,175],m:[162,40]},{m:[118,108]},J=>({front:cable([196,8],J.w1)}));
+d('reardelt',{hy:125,sy:77,f:[134,175],k:[134,137],m:[125,88],e:[140,94]},{m:[182,80],e:[161,80]},J=>({back:Q(108,128,24,9),front:C(J.w0,6,'#59647a')+C(J.w1,6,'#59647a')}),'front');
+d('triext',{...S,t:8,m:[100,36]},{m:[134,4]},J=>({front:cable([40,170],J.w1)}));
+d('birddog',{h:[86,130],t:92,f:[46,174],m:[137,174],fa:180},{g:[17,132],m:[184,128],n:[137,174]});
+d('mountain',{h:[108,134],t:68,f:[82,162],g:[38,170],fa:40,gfa:60,m:[153,175]},{f:[38,170],g:[82,162]});
+d('superman',{h:[112,171],t:90,f:[34,174],m:[204,174],fa:180,hd:-10},{t:76,f:[34,160],m:[206,142]});
+d('bridge',{h:[118,170],t:-90,f:[158,175],m:[118,174]},{h:[116,147],t:-118});
+d('bwsquat',{...S,m:[120,99]},{h:[88,135],t:34,m:[158,88]});
+d('pushup',{h:[108,134],t:68,f:[38,170],fa:60,m:[153,175]},{h:[110,158],t:84});
+d('invrow',{h:[104,160],t:-68,f:[176,174],fa:-70,m:[62,92]},{h:[108,142],t:-60},J=>({front:L([[30,90],[96,90]],'#59647a',5)}));
+d('lunge',{h:[112,96],t:2,f:[126,175],g:[110,175],gb:-1,m:[108,96]},{h:[100,134],t:6,g:[62,166],gfa:70,m:[106,135]});
+d('dips',{h:[112,130],t:0,f:[160,174],fa:-20,m:[94,130]},{h:[112,154]},()=>({back:Q(58,130,40,8)}));
+d('walk',{h:[118,100],t:8,f:[142,174],g:[94,170],m:[96,96],n:[142,86]},{f:[94,170],g:[142,174],m:[142,86],n:[96,96]},()=>({back:L([[40,190],[200,160]],'#59647a',6)}));
+function frame(id,u){const x=X[id];if(!x)return'';const A=x.a,B={...A,...x.b},p={};for(const k in B)p[k]=A[k]===undefined?B[k]:mix(A[k],B[k],u);const r=(x.v==='front'?front:side)(p),e=x.eq?x.eq(r.J):{};return `<svg viewBox="0 0 240 200" aria-hidden="true">${L([[8,184],[232,184]],'#00000022',3)}${e.back||''}${r.far}${r.fig}${e.front||''}</svg>`}
+
+/* ---- how to do each exercise: [Indonesian, English] ---- */
+const HOW={
+goblet:['Pegang dumbel di depan dada, kaki selebar bahu. Turun seperti duduk dengan dada tegak, lalu dorong lewat tumit.','Hold a dumbbell at your chest, feet shoulder width. Sit down with chest up, then drive up through your heels.'],
+squat:['Barbel di punggung atas, kencangkan perut. Turun sampai paha sejajar lantai, lutut searah jari kaki.','Bar on your upper back, brace your core. Lower until thighs are level, knees tracking over toes.'],
+rdl_db:['Lutut sedikit ditekuk, dorong pinggul ke belakang, dumbel dekat kaki. Punggung tetap lurus, lalu dorong pinggul ke depan.','Soft knees, push hips back with dumbbells close to your legs. Keep your back flat, then drive hips forward.'],
+rdl_bb:['Barbel dekat paha, dorong pinggul ke belakang sampai hamstring terasa tertarik. Punggung lurus, lalu berdiri.','Bar close to your thighs, push hips back until hamstrings stretch. Flat back, then stand up.'],
+legpress:['Punggung menempel sandaran, kaki selebar bahu. Turunkan sampai lutut sekitar 90 derajat, dorong tanpa mengunci lutut.','Back against the pad, feet shoulder width. Lower to about 90 degrees, press without locking your knees.'],
+legcurl:['Atur bantalan di atas tumit. Tekuk lutut menarik bantalan ke bawah, kembali pelan.','Set the pad just above your heels. Curl it down, return slowly.'],
+calf:['Ujung kaki di pijakan. Jinjit setinggi mungkin, tahan sebentar, turunkan pelan.','Balls of your feet on the platform. Press up high, pause, lower slowly.'],
+deadbug:['Telentang, tangan ke atas, lutut 90 derajat. Luruskan tangan dan kaki berlawanan tanpa punggung terangkat.','Lie on your back, arms up, knees bent. Extend opposite arm and leg without arching your back.'],
+plank:['Siku di bawah bahu, badan lurus dari kepala ke tumit. Kencangkan perut dan bokong, tetap bernapas.','Elbows under shoulders, body in a straight line. Squeeze abs and glutes, keep breathing.'],
+bench_db:['Telentang di bangku, kaki menapak. Turunkan dumbel ke samping dada, dorong ke atas.','Lie on the bench, feet planted. Lower the dumbbells beside your chest, press up.'],
+bench_bb:['Pegangan sedikit lebih lebar dari bahu. Turunkan bar ke tengah dada, dorong. Pakai spotter atau pengaman.','Grip just wider than shoulders. Lower to mid chest and press. Use a spotter or safety pins.'],
+cablerow:['Duduk tegak, tarik pegangan ke perut sambil merapatkan tulang belikat. Kembali pelan.','Sit tall, pull the handle to your stomach and squeeze your shoulder blades. Return slowly.'],
+pulldown:['Pegang bar lebar, tarik ke dada atas dengan siku ke bawah. Jangan mengayun.','Wide grip, pull to your upper chest, elbows down. Do not swing.'],
+press_db:['Duduk tegak, dumbel setinggi bahu. Dorong ke atas tanpa melengkungkan punggung.','Sit tall with dumbbells at shoulder height. Press up without arching your back.'],
+press_bb:['Bar di depan bahu, kencangkan perut dan bokong. Dorong lurus ke atas, kepala sedikit mundur.','Bar at your shoulders, brace abs and glutes. Press straight up, moving your head slightly back.'],
+lateral:['Angkat dumbel ke samping sampai setinggi bahu, siku sedikit ditekuk. Turunkan pelan.','Raise to the sides up to shoulder height, elbows soft. Lower slowly.'],
+facepull:['Tali setinggi wajah, tarik ke arah dahi dengan siku terbuka. Rapatkan bahu belakang.','Rope at face height, pull toward your forehead with elbows wide. Squeeze the rear shoulders.'],
+pushdown:['Siku menempel di samping badan. Dorong ke bawah sampai lurus, kembali pelan.','Elbows pinned to your sides. Push down until straight, return slowly.'],
+hammer:['Telapak saling berhadapan. Tekuk siku tanpa mengayun badan.','Palms facing each other. Curl without swinging.'],
+thrust_db:['Punggung atas di bangku, dumbel di pinggul. Dorong pinggul ke atas sampai sejajar, tahan sebentar.','Upper back on the bench, dumbbell on your hips. Drive hips up until level, pause.'],
+thrust_bb:['Punggung atas di bangku, bar di pinggul pakai bantalan. Dorong lewat tumit, dagu sedikit turun.','Upper back on the bench, padded bar on your hips. Drive through your heels, chin tucked.'],
+split:['Satu kaki di depan, satu di belakang. Turunkan lutut belakang lurus ke bawah, dorong lewat kaki depan.','One foot forward, one back. Drop the back knee straight down, push through the front foot.'],
+legext:['Bantalan di depan pergelangan kaki. Luruskan lutut, turunkan pelan.','Pad on your shins near the ankles. Straighten your knees, lower slowly.'],
+backext:['Pinggul di bantalan, turunkan badan lalu naik sampai lurus. Jangan melengkung berlebihan.','Hips on the pad, lower your torso, rise until straight. Do not over-arch.'],
+abduct:['Duduk, dorong lutut ke luar melawan bantalan, kembali pelan.','Sitting, push knees out against the pads, return slowly.'],
+adduct:['Duduk, rapatkan lutut melawan bantalan, kembali pelan.','Sitting, squeeze knees together against the pads, return slowly.'],
+sideplank:['Bertumpu pada satu siku, pinggul diangkat sampai badan lurus. Ganti sisi.','Prop on one elbow and lift your hips into a straight line. Switch sides.'],
+row_db:['Satu tangan dan lutut di bangku. Tarik dumbel ke pinggul, punggung rata.','One hand and knee on the bench. Pull the dumbbell to your hip, back flat.'],
+row_bb:['Badan condong dengan punggung lurus, tarik bar ke perut.','Hinge forward with a flat back and pull the bar to your stomach.'],
+incline:['Bangku miring, turunkan dumbel ke dada atas, dorong ke atas.','On an incline bench, lower to your upper chest and press up.'],
+straight:['Tangan hampir lurus, tarik bar dari atas ke paha memakai punggung.','Arms nearly straight, sweep the bar down to your thighs using your back.'],
+reardelt:['Dada ke sandaran mesin, buka tangan ke belakang sampai sejajar bahu.','Chest on the pad, open your arms back until level with your shoulders.'],
+curl:['Siku di samping badan, angkat bar tanpa mengayun, turunkan pelan.','Elbows at your sides, curl without swinging, lower slowly.'],
+triext:['Tali di belakang kepala, siku mengarah ke depan. Luruskan tangan, kembali pelan.','Rope behind your head, elbows forward. Extend your arms, return slowly.'],
+birddog:['Posisi merangkak, luruskan tangan dan kaki berlawanan, tahan 2 detik. Pinggul tetap rata.','On all fours, extend opposite arm and leg, hold 2 seconds. Keep hips level.'],
+mountain:['Posisi push up, tarik lutut bergantian ke dada. Pinggul tetap rendah.','From a push up position, drive knees to your chest in turns. Keep hips low.'],
+superman:['Tengkurap, angkat tangan, dada, dan kaki sedikit, tahan sebentar.','Face down, lift arms, chest and legs slightly, pause.'],
+bridge:['Telentang, lutut ditekuk. Angkat pinggul dan remas bokong.','Lie on your back, knees bent. Lift your hips and squeeze your glutes.'],
+bwsquat:['Kaki selebar bahu, turun seperti duduk, dada tegak.','Feet shoulder width, sit down, chest up.'],
+pushup:['Badan lurus, turunkan dada mendekati lantai, dorong. Kalau berat, tumpu lutut.','Body straight, lower your chest toward the floor, push up. Drop to your knees if needed.'],
+invrow:['Gantung di bawah bar rendah, tarik dada ke bar, badan lurus.','Hang under a low bar and pull your chest to it, body straight.'],
+lunge:['Langkah mundur, turunkan lutut belakang, kembali berdiri. Ganti kaki.','Step back, lower the back knee, return. Alternate legs.'],
+dips:['Tangan di tepi bangku, tekuk siku ke belakang, dorong naik. Bahu jangan naik.','Hands on the bench edge, bend elbows back, press up. Keep shoulders down.'],
+walk:['Treadmill incline 15, speed 3. Jangan pegangan. Masih bisa bicara satu kalimat penuh.','Treadmill incline 15, speed 3. Do not hold the rails. You should still be able to say a full sentence.']};
+
+/* ---- English: applied to the text on screen ---- */
+let lang='id';try{lang=localStorage.getItem('lklang')||'id'}catch(e){}
+const EN={'Latihan':'Workout','Makan':'Food','Progres':'Progress','Program':'Program','Istirahat':'Rest','Core + cardio':'Core + cardio','Full body bodyweight':'Full body bodyweight',
+'gerakan':'exercises','menit':'minutes','±60':'±60','Hari tanpa latihan.':'No training today.','Jadwal bersama PT':'PT session day','Program mulai 4 Januari.':'The program starts 4 January.',
+'Pemanasan 6 menit':'6 minute warm up','Treadmill 3 menit, lalu squat, glute bridge, arm circle, cat-cow.':'3 minutes on the treadmill, then squats, glute bridges, arm circles, cat-cow.',
+'Peregangan 6 menit':'6 minute stretch','Hip flexor, hamstring, figure 4, dada, lat. 30 detik per sisi.':'Hip flexor, hamstring, figure 4, chest, lats. 30 seconds per side.',
+'Istirahat juga bagian dari program. Jalan santai boleh.':'Rest is part of the program. An easy walk is fine.','tanpa beban':'bodyweight','saran awal':'starting suggestion','naik, target tercapai':'up, target reached','turun 10%':'down 10%','ulangi beban terakhir':'repeat last weight',
+'Ganti ke barbel':'Switch to barbell','Ganti ke dumbel':'Switch to dumbbell','− set':'− set','+ set':'+ set','Hapus':'Remove','Ganti':'Replace','Balikkan':'Undo','Catatan (mis. setelan kursi)':'Note (e.g. seat setting)',
+'Tambah gerakan':'Add exercise','Pilih gerakan…':'Choose an exercise…','atau ketik nama gerakan baru':'or type a new exercise name','Tambahkan':'Add','Gerakan itu sudah ada hari ini.':'That exercise is already in today\'s list.',
+'Selesaikan latihan':'Finish workout','✓ Latihan selesai':'✓ Workout done','latihan selesai':'workouts done','Grafik muncul setelah ada set yang dicentang.':'The chart appears once you tick a set.','Beban tertinggi per sesi (kg)':'Top weight per session (kg)',
+'Minggu istirahat total. Jumat opsional. Pekan 12, 24, 36, 48, 60 kurangi 1 set. Nyeri sendi: stop dan tanya coach.':'Sunday is full rest. Friday is optional. Weeks 12, 24, 36, 48, 60: one set less. Joint pain: stop and ask your coach.',
+'Sinkron dua HP':'Sync two phones','Aktif. Isi ulang untuk mengganti.':'Active. Fill in again to change.','Isi data dari Supabase dan kode kalian.':'Enter your Supabase details and code.','Kode keluarga':'Family code','Sambungkan':'Connect','Cadangan data':'Backup','Unduh cadangan sesekali.':'Download a backup now and then.','Unduh cadangan':'Download backup','Pulihkan':'Restore',
+'Data dipulihkan.':'Data restored.','File tidak bisa dibaca sebagai cadangan.':'That file is not a backup.','Lengkapi ketiga isian.':'Fill in all three fields.','Menyambung…':'Connecting…','Menyinkronkan…':'Syncing…','Tersinkron':'Synced','Menunggu sinkron…':'Waiting to sync…','Tersimpan':'Saved','Tersimpan di HP ini saja':'Saved on this phone only','Data tersinkron':'Data synced',
+'Kalori':'Calories','Protein':'Protein','Semua angka perkiraan.':'All numbers are estimates.','Foto makanan':'Food photo','Bisa foto piring atau label gizi.':'A plate or a nutrition label works.','Membaca…':'Reading…','Ambil / pilih foto':'Take or choose a photo','Aktifkan dulu di kartu "Baca foto" di bawah.':'Turn it on in the "Photo reading" card below.',
+'Cek dan betulkan sebelum disimpan (nama, kkal, protein).':'Check and fix before saving (name, kcal, protein).','Simpan':'Save','Buang':'Discard','Tambah cepat':'Quick add','Pilih makanan…':'Choose a food…','Atau nama makanan':'Or a food name','kkal':'kcal','prot':'prot','Tambah':'Add','Hari ini dimakan':'Eaten today','Belum ada catatan.':'Nothing logged yet.',
+'Baca foto':'Photo reading','Butuh API key gratis dari Google AI Studio. Disimpan di HP ini. Foto dikirim ke Google dan di paket gratis bisa dipakai Google untuk mengembangkan produknya.':'Needs a free API key from Google AI Studio, stored on this phone. Photos are sent to Google, which may use them to improve its products on the free tier.','Simpan key':'Save key','Key tersimpan.':'Key saved.','Tidak terlihat ada makanan.':'No food found.',
+'Cara melakukan':'How to do it','Nasi putih 100 g':'White rice 100 g','Telur 1 butir':'Egg, 1','Roti gandum 1 lembar':'Wholewheat bread, 1 slice','Pisang 1 buah':'Banana, 1','Susu 250 ml':'Milk 250 ml','Dada ayam 100 g':'Chicken breast 100 g','Ikan 100 g':'Fish 100 g','Tempe 50 g':'Tempeh 50 g','Tahu 100 g':'Tofu 100 g','Sayur 1 mangkuk':'Vegetables, 1 bowl','Buah 1 porsi':'Fruit, 1 portion','Kacang 20 g':'Nuts 20 g','Minyak 1 sdm':'Oil, 1 tbsp','Nasi goreng 1 piring':'Fried rice, 1 plate','Soto ayam + nasi':'Chicken soto + rice','Gado-gado + telur':'Gado-gado + egg','Sate ayam 10 tusuk':'Chicken satay, 10 skewers','Mie instan 1 bungkus':'Instant noodles, 1 pack','Kopi susu gula aren':'Palm sugar milk coffee',
+'Jalan incline 15, speed 3 (menit)':'Incline walk 15, speed 3 (minutes)','Istirahat ':'Rest ','+15 dtk':'+15 sec','Lewati':'Skip','selesai, lanjut':'done, go'};
+Object.assign(EN,{'Saran menu':'Suggested menu','Catat':'Log it','Pagi':'Breakfast','Siang':'Lunch','Nyemil':'Snack','Malam':'Dinner','3 telur':'3 eggs','2 telur':'2 eggs',
+'Nasi 200 g, ayam bakar 150 g, tempe, sayur':'Rice 200 g, grilled chicken 150 g, tempeh, vegetables','Greek yogurt, buah, susu 250 ml':'Greek yogurt, fruit, milk 250 ml','Nasi 150 g, ikan 150 g, tahu, sayur':'Rice 150 g, fish 150 g, tofu, vegetables',
+'Nasi 200 g, ayam 80 g, tempe, sayur':'Rice 200 g, chicken 80 g, tempeh, vegetables','Greek yogurt, buah, kacang, susu 250 ml':'Greek yogurt, fruit, nuts, milk 250 ml','Nasi 200 g, ikan 80 g, tahu, sayur':'Rice 200 g, fish 80 g, tofu, vegetables',
+'Beli atau katering: minta lauk protein dobel, sambal dan kuah santan dipisah, pilih yang dibakar, dikukus, atau direbus.':'Buying or catering: ask for double protein, sauce and coconut gravy on the side, and pick grilled, steamed or boiled.',
+'Meal prep: masak ayam, tempe, dan sayur untuk 3 hari, simpan di kulkas. Ikan lebih enak dimasak di hari yang sama.':'Meal prep: cook chicken, tempeh and vegetables for 3 days and refrigerate. Fish is better cooked the same day.'});
+Object.assign(EN,{'Beranda':'Home','Mood kamu hari ini gimana?':'How is your mood today?','Capek':'Tired','Kurang':'Low','Biasa':'Okay','Semangat':'Pumped','Sakit':'Sick',
+'Pakai beban terakhir atau kurangi 1 set. Yang penting hadir.':'Repeat your last weight or drop one set. Showing up is what counts.','Pemanasan lebih lama, lihat dulu setelah set pertama.':'Warm up longer and reassess after the first set.','Jalankan sesuai program.':'Follow the program.','Kejar target rep dengan form rapi.':'Go for the rep target with clean form.','Istirahat saja. Sakit atau demam berarti libur.':'Rest. Sick or feverish means a day off.',
+'Mulai latihan':'Start workout','Lihat hari ini':'See today','Minggu ini':'This week','Minggu depan':'Next week','dari 5 sesi':'of 5 sessions','sesi':'sessions','kg volume':'kg volume','Posting ke sosmed':'Share to social media','Gambar berisi ringkasan latihan saja, tanpa data makan atau mood.':'The image shows the workout summary only, no food or mood data.','Kartu hari ini':'Today card','Kartu minggu ini':'Week card','Beban terberat':'Heaviest lifts','Belum ada set yang dicentang.':'No sets ticked yet.'});
+Object.assign(EN,{'Hari ini kamu WFO, WFH, atau libur?':'Office, home or day off today?','Hari itu WFO, WFH, atau libur?':'Office, home or day off that day?','🌴 Libur':'🌴 Day off','Tetap ke gym sesuai program.':'Still go to the gym and follow the program.','Waktu lebih longgar? Boleh tambah:':'More time? You can add:','Kardio +15 menit':'Cardio +15 minutes','Kelas FTL':'FTL class','Ini hari istirahat. Usahakan tetap ada 1 hari rest total per minggu.':'This is a rest day. Keep at least one full rest day a week.','Kelas FTL boleh menggantikan sesi Jumat atau kardio Rabu.':'An FTL class can replace the Friday session or Wednesday cardio.','🤝 Bisa latihan bareng':'🤝 You can train together','Pindah jadwal':'Move a session','Tukar sesi hari ini dengan hari lain di minggu yang sama. Jadwal orang satunya tidak ikut berubah.':'Swap this day with another in the same week. The other person\'s schedule stays the same.','Tukar dengan…':'Swap with…','Tidak bisa ditukar: sudah ada set yang dicentang.':'Cannot swap: a set is already ticked.','Sudah ditukar.':'Swapped.'});
+Object.assign(EN,{'Sarapan':'Breakfast','Snack pagi':'Morning snack','Makan siang':'Lunch','Snack sore':'Afternoon snack','Makan malam':'Dinner','Snack malam':'Evening snack','Lainnya':'Other','Catat sebagai':'Log as',
+'Cek dan betulkan sebelum disimpan (nama, kkal, protein). Waktu makan bisa diganti di atas.':'Check and fix before saving (name, kcal, protein). Change the meal time above.','Membaca… (maks. 1 menit)':'Reading… (up to 1 minute)','Key dikosongkan.':'Key removed.','Mengecek key…':'Checking the key…','✓ Key tersimpan dan aktif.':'✓ Key saved and working.'});
+Object.assign(EN,{'kkal tersisa':'kcal left','kkal lebih':'kcal over','Karbo':'Carbs','Lemak':'Fat','Kalori':'Calories','Dimakan':'Eaten','dari':'of','Serat (minimal)':'Fibre (at least)','Gula (batas)':'Sugar (limit)','Natrium (batas)':'Sodium (limit)',
+'Sebagian catatan lama belum punya data karbo dan lemak.':'Some older entries have no carb or fat data.','Salin kemarin':'Copy yesterday','Tambah makanan':'Add food','📷 Foto makanan / label gizi':'📷 Food or nutrition label photo','Untuk foto: aktifkan dulu di kartu "Baca foto" di bawah.':'For photos: turn on the "Photo reading" card below first.',
+'Cek dan betulkan sebelum disimpan. Waktu makan bisa diganti di atas.':'Check and fix before saving. Change the meal time above.','Cari makanan…':'Search food…','Porsi':'Portion','Terakhir dimakan':'Recently eaten','Tidak ketemu. Isi manual di bawah.':'Not found. Enter it manually below.','Makanan yang pernah dicatat akan muncul di sini.':'Food you have logged will show here.',
+'Isi manual':'Enter manually','Nama makanan':'Food name','Karbo g':'Carbs g','Lemak g':'Fat g','Serat g':'Fibre g','Gula g':'Sugar g','Natrium mg':'Sodium mg','Air minum':'Water','gelas':'glasses','/ 10 gelas':'/ 10 glasses','/ 8 gelas':'/ 8 glasses','＋ 1 gelas (250 ml)':'＋ 1 glass (250 ml)',
+'Rekap 7 hari':'Last 7 days','Muncul setelah ada catatan makan.':'Shows once you log food.','Rata-rata per hari yang dicatat':'Daily average of logged days','Hari capai protein':'Days on protein target','✓ aktif':'✓ on','Ganti key':'Change key','Baca foto':'Photo reading',
+'Butuh API key gratis dari Google AI Studio, cukup diisi sekali. Disimpan di HP ini dan di database sinkron kalian (terkunci kode keluarga), jadi HP pasangan ikut aktif. Foto dikirim ke Google dan di paket gratis bisa dipakai Google untuk mengembangkan produknya.':'Needs a free API key from Google AI Studio, entered once. Stored on this phone and in your own sync database (locked by the family code), so your partner\'s phone gets it too. Photos are sent to Google, and on the free tier Google may use them to improve its products.'});
+const RX=[[/^Key tersimpan, tapi belum bisa dipakai: /,'Key saved, but not working yet: '],[/^Gagal membaca\. /,'Could not read the photo. '],[/^(Sen|Sel|Rab|Kam|Jum|Sab|Min) (\d+): (.+)$/,(m,d,n,x)=>({Sen:'Mon',Sel:'Tue',Rab:'Wed',Kam:'Thu',Jum:'Fri',Sab:'Sat',Min:'Sun'})[d]+' '+n+': '+(EN[x]||x)],[/^Halo, /,'Hi, '],[/(\d) kkal/g,'$1 kcal'],[/^(Pagi|Siang|Nyemil|Malam): (.+)$/,(m,a,b)=>(EN[a]||a)+': '+(EN[b]||b)],[/· pekan (\d+)/,'· week $1'],[/· percobaan/,'· trial'],[/\(per kaki\)/g,'(per leg)'],[/\(per sisi\)/g,'(per side)'],[/\(detik\/sisi\)/g,'(sec/side)'],[/\(detik\)/g,'(seconds)'],[/Jalan incline 15, speed 3 \(menit\)|Jalan incline 15, speed 3/g,'Incline walk 15, speed 3'],[/^Ganti (.+) dengan$/,'Replace $1 with'],[/^Gagal membaca: /,'Could not read: '],[/^Gagal: /,'Failed: '],[/^Tersimpan di HP ini, belum tersinkron: /,'Saved on this phone, not synced: '],[/ g protein$/,' g protein'],[/^(\d+) menit$/,'$1 minutes'],[/^(Sen|Sel|Rab|Kam|Jum|Sab|Min)(?=: |$)/,m=>({Sen:'Mon',Sel:'Tue',Rab:'Wed',Kam:'Thu',Jum:'Fri',Sab:'Sat',Min:'Sun'})[m]]];
+const tr1=s=>{const k=s.trim();if(!k)return s;if(EN[k]!==undefined)return s.replace(k,EN[k]);let o=k;for(const[r,v]of RX)o=o.replace(r,v);if(o.includes(', '))o=o.split(', ').map(x=>EN[x]??x).join(', ');return s.replace(k,()=>o)};
+function translate(root){if(lang!=='en'||!root||!root.ownerDocument)return;const w=document.createTreeWalker(root,4);let n;while((n=w.nextNode())){const v=tr1(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}
+ root.querySelectorAll('[placeholder]').forEach(e=>{const v=tr1(e.placeholder);if(v!==e.placeholder)e.placeholder=v})}
+
+/* ---- only well-formed data gets in (server, backup, phone storage) ---- */
+function clean(d){if(!d||typeof d!=='object'||!/^\d{4}-\d\d-\d\d$/.test(d.date))return null;
+ const id=x=>typeof x==='string'&&/^(c_[a-z0-9]{1,20}|[a-z_]{1,20})$/.test(x)&&!(x in {}),obj=o=>o&&typeof o==='object'?Object.entries(o).filter(([k])=>id(k)):[];
+ const str=(x,n)=>String(x??'').slice(0,n),num=x=>Math.max(0,Math.min(100000,+x||0)),numtxt=x=>str(x,8).replace(/[^0-9.]/g,''),safe=x=>str(x,60).replace(/[<>"'`&]/g,'');
+ const o={who:d.who===1?1:0,date:d.date,ex:{},swap:{}};if(d.done)o.done=true;if([1,2,3,4,5].includes(d.mood))o.mood=d.mood;if(['wfo','wfh','off'].includes(d.day))o.day=d.day;if([0,1,2,3,4,5,6].includes(d.plan))o.plan=d.plan;if(d.more&&typeof d.more==='object')o.more={walk:!!d.more.walk,set:!!d.more.set,cls:!!d.more.cls};
+ for(const[k,v]of obj(d.ex))if(Array.isArray(v))o.ex[k]=v.slice(0,10).map(s=>({kg:numtxt(s?.kg),reps:numtxt(s?.reps),ok:!!s?.ok}));
+ for(const[k,v]of obj(d.swap))o.swap[k]=!!v;
+ for(const[k,v]of obj(d.sets))(o.sets=o.sets||{})[k]=Math.max(1,Math.min(10,Math.round(+v)||1));
+ for(const[k,v]of obj(d.note))(o.note=o.note||{})[k]=str(v,200);
+ for(const[k,v]of obj(d.rep))if(id(v))(o.rep=o.rep||{})[k]=v;
+ for(const[k,v]of obj(d.custom))if(k.startsWith('c_'))(o.custom=o.custom||{})[k]=safe(v);
+ if(Array.isArray(d.extra))o.extra=d.extra.filter(id).slice(0,20);
+ if(Array.isArray(d.meals))o.meals=d.meals.slice(0,60).map(m=>({n:str(m?.n,80),k:num(m?.k),p:num(m?.p),...Object.fromEntries(['c','f','fb','g','na'].filter(q=>m?.[q]!=null&&m[q]!=='').map(q=>[q,num(m[q])])),...([0,1,2,3,4,5].includes(m?.s)?{s:m.s}:{})}));
+ if(d.water)o.water=Math.max(0,Math.min(30,Math.round(+d.water)||0));
+ if(d.date==='1970-01-01'&&typeof d.ai==='string')o.ai=d.ai.replace(/[^A-Za-z0-9._-]/g,'').slice(0,200);
+ return o}
+const cleanAll=a=>{const r={};for(const[k,v]of Object.entries(a||{})){const c=/^[ak]_\d{4}-\d\d-\d\d$/.test(k)&&clean(v);if(c)r[k]=c}return r};
+
+/* ---- program ---- */
+/* [id, name, sets, reps, [kg Kenneth, kg Audy], rest, muscles, step kg, unit] */
+const E={};
+[['goblet','Goblet Squat',3,10,[12,8],90,'quad glute',2],['squat','Squat (Barbell)',3,8,[20,15],120,'quad glute',5],['rdl_db','Romanian Deadlift (Dumbbell)',3,10,[10,6],90,'ham glute low',2],['rdl_bb','Romanian Deadlift (Barbell)',3,10,[30,20],120,'ham glute low',5],['legpress','Leg Press',3,12,[40,25],90,'quad glute',5],['legcurl','Seated Leg Curl',2,12,[25,15],60,'ham',5],['calf','Calf Press',3,12,[40,25],60,'calf',5],['deadbug','Dead Bug',2,8,null,45,'abs'],['plank','Plank (detik)',2,30,null,45,'abs'],['bench_db','Bench Press (Dumbbell)',3,10,[10,5],90,'chest tri',2],['bench_bb','Bench Press (Barbell)',3,8,[20,15],120,'chest tri',2.5],['cablerow','Seated Cable Row',3,12,[25,15],90,'back bi',2.5],['pulldown','Lat Pulldown',3,10,[30,20],90,'back bi',2.5],['press_db','Shoulder Press (Dumbbell)',3,10,[7.5,3],90,'sho tri',1],['press_bb','Overhead Press (Barbell)',3,10,[20,10],90,'sho tri',2.5],['lateral','Lateral Raise',2,12,[4,2],60,'sho',1],['facepull','Face Pull',2,12,[10,7.5],60,'sho back',2.5],['pushdown','Triceps Pushdown',2,12,[15,7.5],60,'tri',2.5],['hammer','Hammer Curl',2,12,[7.5,4],60,'bi',1],['thrust_db','Hip Thrust (Dumbbell)',3,10,[16,10],90,'glute ham',2],['thrust_bb','Hip Thrust (Barbell)',3,10,[30,20],120,'glute ham',5],['split','Split Squat (per kaki)',3,10,[6,4],90,'quad glute',2],['legext','Leg Extension',3,12,[25,15],60,'quad',5],['backext','Back Extension',2,12,null,60,'low glute'],['abduct','Hip Abduction',2,12,[30,20],60,'glute',5],['adduct','Hip Adduction',2,12,[30,20],60,'add',5],['sideplank','Side Plank (detik/sisi)',2,25,null,45,'abs'],['row_db','Dumbbell Row (per sisi)',3,10,[14,6],90,'back bi',2],['row_bb','Bent Over Row (Barbell)',3,10,[25,15],90,'back bi',2.5],['incline','Incline Bench Press (Dumbbell)',3,10,[8,4],90,'chest sho',2],['straight','Straight Arm Pulldown',2,12,[15,10],60,'back',2.5],['reardelt','Rear Delt Fly (Machine)',2,12,[15,10],60,'sho back',2.5],['curl','Bicep Curl (Barbell)',2,12,[15,10],60,'bi',2.5],['triext','Overhead Triceps Extension',2,12,[10,5],60,'tri',2.5],['birddog','Bird Dog (per sisi)',2,8,null,45,'low abs'],['mountain','Mountain Climber (detik)',3,20,null,45,'abs quad'],['superman','Superman',2,10,null,45,'low'],['bridge','Glute Bridge',3,15,null,45,'glute'],['bwsquat','Bodyweight Squat',3,15,null,45,'quad glute'],['pushup','Push Up',3,10,null,60,'chest tri'],['invrow','Inverted Row',3,8,null,60,'back bi'],['lunge','Reverse Lunge (per kaki)',3,10,null,60,'quad glute'],['dips','Bench Dips',2,10,null,60,'tri'],['walk','Jalan incline 15, speed 3 (menit)',1,15,null,0,'calf glute']].forEach(a=>E[a[0]]={n:a[1],s:a[2],r:a[3],kg:a[4],rest:a[5],m:a[6].split(' '),step:a[7]||0});
+const core=['Core + cardio','deadbug birddog plank sideplank mountain superman bridge'],bw=['Full body bodyweight','bwsquat pushup invrow lunge bridge dips mountain'];
+const PLAN=[{1:['Lower A','goblet rdl_db legpress legcurl calf deadbug plank'],2:['Upper A','bench_db cablerow pulldown press_db lateral facepull pushdown hammer'],3:core,4:['Lower B','thrust_db split legext backext abduct adduct sideplank'],5:bw,6:['Upper B','row_db incline straight reardelt lateral curl triext']},
+{1:['Full body A','goblet thrust_db bench_db pulldown deadbug'],2:['Upper','press_db cablerow incline facepull hammer pushdown plank'],3:core,4:['Lower B','thrust_db split legext backext abduct adduct sideplank'],5:bw,6:['Full body B','rdl_db split row_db lateral straight sideplank']}];
+const SWAP={rdl_db:['rdl_bb',5],goblet:['squat',6],bench_db:['bench_bb',7],press_db:['press_bb',7],thrust_db:['thrust_bb',8],row_db:['row_bb',8]};
+const PTW={1:[1,2],2:[4,6],3:[1,4],4:[2,6],5:[1],6:[1],7:[2],8:[4,6],9:[4],10:[6],11:[1],12:[2],13:[1],17:[2],21:[4],25:[6],28:[1],31:[2],34:[4],37:[6],41:[1],45:[2],49:[4]};
+const DN=['Min','Sen','Sel','Rab','Kam','Jum','Sab'],NM=['Kenneth','Audy'];
+const iso=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+const dt=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const add=(s,n)=>{const x=dt(s);x.setDate(x.getDate()+n);return iso(x)};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const START='2027-01-04',week=s=>Math.floor(Math.round((dt(s)-dt(START))/864e5)/7)+1;
+let today=iso(new Date()),who=0,sel=today,tab='home',logs={},store=null,ready=false,status='Menyambung…',pick='';
+try{who=+localStorage.getItem('who')||0}catch(e){}
+const key=(s=sel,w=who)=>(w?'a':'k')+'_'+s;
+const planDay=(s,w=who)=>(logs[key(s,w)]||{}).plan??dt(s).getDay();
+const planFor=(s,w=who)=>s==='2027-07-17'?null:PLAN[w][planDay(s,w)]||null;
+const more=(s=sel)=>(logs[key(s)]||{}).more||{};
+function list(s){const p=planFor(s);if(!p)return(((logs[key(s)]||{}).extra)||[]).filter(id=>E[id]).map(id=>({id,base:id,extra:true}));const w=week(s),sv=(logs[key(s)]||{}).swap||{};
+ const ids=p[1].split(' ').map(id=>{const sw=SWAP[id];if(!sw)return{id,base:id};const useBar=sv[id]??(!who&&w>=sw[1]);return{id:useBar?sw[0]:id,base:id}});
+ const wed=planDay(s)===3,kc=w>=25?[30,60]:w>=13?[25,40]:[15,30];ids.push({id:'walk',base:'walk',min:(who?(wed?20:12):kc[wed?1:0])+(more(s).walk?15:0)});
+ if(w>=13&&w<=24&&ids[0].id!=='walk'&&E[ids[0].id].kg)ids[0].reps=8;if(w>=37&&w<=48)ids.forEach(x=>{if(x.id!=='walk'&&E[x.id].kg)x.reps=12});const L_=logs[key(s)]||{};return extend(ids,L_)}
+function extend(ids,l){const r=l.rep||{},out=ids.map(x=>r[x.base]&&E[r[x.base]]?{id:r[x.base],base:x.base,replaced:true}:x);
+ const walk=out.pop();(l.extra||[]).forEach(id=>{if(E[id]&&!out.some(x=>x.id===id))out.push({id,base:id,extra:true})});if(walk)out.push(walk);return out}
+function history(id,before,w=who){return Object.values(logs).filter(l=>l.who===w&&l.date<before&&l.ex&&l.ex[id]&&l.ex[id].some(x=>x&&x.ok)).sort((a,b)=>b.date.localeCompare(a.date))}
+function suggest(id){const e=E[id];if(!e.kg)return{kg:'',why:''};const h=history(id,sel);if(!h.length)return e.kg[who]?{kg:e.kg[who],why:'saran awal'}:{kg:'',why:''};
+ const need=(list(sel).find(x=>x.id===id)||{}).reps||e.r;const res=l=>{const t=l.ex[id].filter(x=>x&&x.ok),kg=Math.max(...t.map(x=>+x.kg||0));return{kg,hit:t.length>=e.s-(week(l.date)%12===0?1:0)&&t.every(x=>+x.reps>=need)}};
+ const a=res(h[0]);if(a.hit)return{kg:a.kg+e.step,why:'naik, target tercapai'};if(h[1]&&!res(h[1]).hit)return{kg:Math.round(a.kg*.9*2)/2,why:'turun 10%'};return{kg:a.kg,why:'ulangi beban terakhir'}}
+let chain=Promise.resolve(),timers={};
+let cfg=null,dirty={},syncing=null;
+try{cfg=JSON.parse(localStorage.getItem('lkcfg'));dirty=JSON.parse(localStorage.getItem('lkdirty'))||{}}catch(e){}
+const keep=()=>{localStorage.setItem('lk',JSON.stringify(logs));localStorage.setItem('lkdirty',JSON.stringify(dirty))};
+const show=t=>{status=t;const s=document.getElementById('st');if(s)s.textContent=lang==='en'?tr1(t):t};
+async function rpc(fn,args){const r=await fetch(cfg.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:cfg.key,'Content-Type':'application/json'},body:JSON.stringify({p_code:cfg.code,...args})});if(!r.ok)throw new Error((await r.json().catch(()=>({}))).message||'HTTP '+r.status);const t=await r.text();return t?JSON.parse(t):null}
+function sync(){if(!cfg)return Promise.resolve();return syncing||(syncing=(async()=>{try{
+ for(let pass=0;pass<3&&Object.keys(dirty).length;pass++)for(const k of Object.keys(dirty)){const v=dirty[k];if(logs[k])await rpc('lk_put',{p_id:k,p_data:logs[k]});if(dirty[k]===v)delete dirty[k];keep()}
+ const rows=await rpc('lk_get',{});let changed=false;for(const x of rows)if(!dirty[x.id]&&JSON.stringify(logs[x.id])!==JSON.stringify(cleanAll({[x.id]:x.data})[x.id])){const c=cleanAll({[x.id]:x.data})[x.id];if(c){logs[x.id]=c;changed=true}}keep();if(adoptKey())changed=true;
+ show(Object.keys(dirty).length?'Menunggu sinkron…':'Tersinkron');if(changed&&document.activeElement?.tagName!=='INPUT'&&!draft)render()}
+ catch(e){show('Tersimpan di HP ini, belum tersinkron: '+e.message)}finally{syncing=null}})())}
+let rev=Date.now();function save(k){dirty[k]=++rev;try{keep()}catch(e){}clearTimeout(timers[k]);timers[k]=setTimeout(()=>{const data=JSON.parse(JSON.stringify(logs[k]));chain=chain.then(async()=>{try{if(store)await store.doc('logs/'+k).set(data);else{keep();if(cfg){await sync();return}}status=store?'Tersimpan':'Tersimpan di HP ini saja'}catch(e){status='Gagal menyimpan. Cek sinyal atau akses, lalu isi ulang.'}const s=document.getElementById('st');if(s)s.textContent=status})},500)}
+const log=()=>logs[key()]||(logs[key()]={who,date:sel,ex:{},swap:{}});
+
+/* ---- muscle map ---- */
+function body(on){const c=m=>on.has(m)?'var(--acc)':'var(--body)';const P=(m,d)=>`<path d="${d}" fill="${c(m)}"/>`;
+ const base=x=>`<circle cx="${x}" cy="14" r="11" fill="var(--body)"/>`;
+ const arm=(x,m1,m2)=>P(m1,`M${x-23} 46h9v28h-10z`)+P(m1,`M${x+14} 46h9l1 28h-10z`)+P('x',`M${x-25} 78h9l-3 30h-7z`)+P('x',`M${x+16} 78h9l1 30h-7z`);
+ const sh=x=>P('sho',`M${x-24} 44q2-14 16-12l-2 14z`)+P('sho',`M${x+24} 44q-2-14-16-12l2 14z`);
+ const F=40,B=112;
+ return `<svg viewBox="0 0 152 200" role="img" aria-label="Otot yang dilatih">${base(F)}${sh(F)}${arm(F,'bi')}${P('chest',`M${F-13} 32h12v20h-13z M${F+1} 32h12l1 20h-13z`)}${P('abs',`M${F-10} 55h20l-2 36h-16z`)}${P('quad',`M${F-15} 96h11v52h-10z M${F+4} 96h11l-1 52h-10z`)}${P('add',`M${F-3} 96h6l-2 34h-2z`)}${P('x',`M${F-13} 152h9l-2 40h-5z M${F+4} 152h9l-2 40h-5z`)}
+ ${base(B)}${sh(B)}${arm(B,'tri')}${P('back',`M${B-14} 32h28l-7 42h-14z`)}${P('low',`M${B-8} 76h16v14h-16z`)}${P('glute',`M${B-15} 92h14v20h-14z M${B+1} 92h14v20h-14z`)}${P('ham',`M${B-14} 115h11v34h-10z M${B+3} 115h11l-1 34h-10z`)}${P('calf',`M${B-13} 153h9l-2 38h-5z M${B+4} 153h9l-2 38h-5z`)}</svg>`}
+
+/* ---- views ---- */
+/* ---- home: mood, weekly recap, share card ---- */
+const MOODS=[['😫','Capek','Pakai beban terakhir atau kurangi 1 set. Yang penting hadir.'],['😕','Kurang','Pemanasan lebih lama, lihat dulu setelah set pertama.'],['🙂','Biasa','Jalankan sesuai program.'],['😄','Semangat','Kejar target rep dengan form rapi.'],['🤒','Sakit','Istirahat saja. Sakit atau demam berarti libur.']];
+const monday=s=>add(s,-((dt(s).getDay()+6)%7));
+function stats(days){let sets=0,vol=0,done=0;const top={};days.forEach(s=>{const l=logs[key(s)];if(!l)return;if(l.done)done++;Object.entries(l.ex||{}).forEach(([id,a])=>a.forEach(x=>{if(x&&x.ok&&id!=='walk'){sets++;const kg=+x.kg||0;vol+=kg*(+x.reps||0);if(E[id])top[id]=Math.max(top[id]||0,kg)}}))});return{sets,vol:Math.round(vol),done,top}}
+const weekDays=m=>[0,1,2,3,4,5,6].map(i=>add(m,i));
+const loc=()=>lang==='en'?'en-GB':'id-ID';
+function home(){const m=monday(today),days=weekDays(m),st=stats(days),mood=(logs[key(today)]||{}).mood,p=planFor(today);
+ const row=(s,next)=>{const pl=planFor(s),done=(logs[key(s)]||{}).done,pt=(PTW[week(s)]||[]).includes(dt(s).getDay());
+  return `<button class="li day" data-go="${s}"><span><b>${DN[dt(s).getDay()]} ${dt(s).getDate()}</b></span><span style="flex:1;text-align:left">${pl?pl[0]:'Istirahat'}${pt?' · PT':''}</span><span>${together(s)?'🤝':''}${(DAYS.find(d=>d[0]===(logs[key(s)]||{}).day)||['',''])[1]}${next?'':done?' ✓':''}</span></button>`};
+ let h=`<div class="c"><b>Mood kamu hari ini gimana?</b><div class="moods">${MOODS.map((x,i)=>`<button data-mood="${i+1}" class="${mood===i+1?'on':''}" aria-pressed="${mood===i+1}"><span>${x[0]}</span><small>${x[1]}</small></button>`).join('')}</div>${mood?`<p class="mut">${MOODS[mood-1][2]}</p>`:''}</div>`;
+ h+=dayCard(today);h+=`<button class="on go" data-go="${today}">${p?'Mulai latihan':'Lihat hari ini'}</button>`;
+ h+=`<div class="c"><b>Minggu ini</b><div class="nums"><span><b class="big">${st.done}</b><br>dari 5 sesi</span><span><b class="big">${st.sets}</b><br>set</span><span><b class="big">${st.vol.toLocaleString(loc())}</b><br>kg volume</span></div>${days.map(s=>row(s,false)).join('')}</div>`;
+ h+=`<div class="c"><b>Minggu depan</b>${weekDays(add(m,7)).map(s=>row(s,true)).join('')}</div>`;
+ h+=`<div class="c"><b>Posting ke sosmed</b><br><small>Gambar berisi ringkasan latihan saja, tanpa data makan atau mood.</small><div class="chips"><button data-share="day">Kartu hari ini</button><button data-share="week">Kartu minggu ini</button></div><p class="mut" id="shm"></p></div>`;
+ return h}
+function card(kind){const days=kind==='week'?weekDays(monday(today)):[today],st=stats(days),p=planFor(today),en=lang==='en',T=s=>en?tr1(s):s;
+ const c=document.createElement('canvas');c.width=1080;c.height=1920;const g=c.getContext('2d'),f=(px,w=600)=>g.font=`${w} ${px}px Sora, system-ui, sans-serif`;
+ g.fillStyle='#14463a';g.fillRect(0,0,1080,1920);g.fillStyle='#e4573d';g.fillRect(0,0,1080,24);
+ const t=(s,x,y,col='#f2fbf6')=>{g.fillStyle=col;g.fillText(s,x,y,1080-x-70)};
+ f(44);t('Latihan Kita',90,150,'#ffc2a8');f(36,400);t(NM[who]+' · '+dt(today).toLocaleDateString(loc(),{day:'numeric',month:'long',year:'numeric'}),90,210,'#bcd6ca');
+ f(96,800);t(kind==='week'?T('Minggu ini'):T(p?p[0]:'Istirahat'),90,370);
+ const nums=kind==='week'?[[st.done,'sesi'],[st.sets,'set'],[st.vol.toLocaleString(loc()),'kg volume']]:[[Object.keys(st.top).length,'gerakan'],[st.sets,'set'],[st.vol.toLocaleString(loc()),'kg volume']];
+ nums.forEach((n,i)=>{const x=90+i*320;f(84,800);g.fillStyle='#ffc2a8';g.fillText(String(n[0]),x,540,290);f(34,400);g.fillStyle='#bcd6ca';g.fillText(T(n[1]),x,595,290)});
+ const top=Object.entries(st.top).sort((a,b)=>b[1]-a[1]).slice(0,7);f(40);t(top.length?T('Beban terberat'):T('Belum ada set yang dicentang.'),90,760,'#ffc2a8');
+ top.forEach(([id,kg],i)=>{const y=860+i*120;g.fillStyle='#ffffff14';g.fillRect(70,y-70,940,100);f(38);g.fillStyle='#f2fbf6';g.fillText(T(E[id].n),100,y-6,660);g.textAlign='right';f(40,800);g.fillText(kg?kg+' kg':T('tanpa beban'),980,y-6,220);g.textAlign='left'});
+ return c}
+function share(kind){const url=card(kind).toDataURL('image/png'),bin=atob(url.split(',')[1]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+ const file=new File([u],'latihan-kita-'+today+'.png',{type:'image/png'});
+ const save_=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click();$('shm').textContent=lang==='en'?'Image saved.':'Gambar tersimpan.'};
+ if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file]}).catch(e=>{if(e.name!=='AbortError')save_()});else save_()}
+function wireHome(){
+ main.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{sel=b.dataset.go;tab='today';render();scrollTo(0,0)});
+ main.querySelectorAll('[data-mood]').forEach(b=>b.onclick=()=>{if(!ready)return;const k=key(today),l=logs[k]||(logs[k]={who,date:today,ex:{},swap:{}});l.mood=+b.dataset.mood;save(k);render()});
+ main.querySelectorAll('[data-share]').forEach(b=>b.onclick=()=>share(b.dataset.share))}
+
+
+const $=i=>document.getElementById(i),head=$('head'),main=$('main');let live=[];
+let theme='';try{theme=localStorage.getItem('lktheme')||''}catch(e){}
+const isDark=()=>theme?theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+const paint=()=>{if((theme==='dark'||theme==='light')&&document.documentElement)document.documentElement.dataset.theme=theme};paint();
+function header(){const mon=add(sel,-((dt(sel).getDay()+6)%7)),p=planFor(sel),it=list(sel),w=week(sel),m=new Set(it.flatMap(x=>E[x.id].m));
+ let h=`<div class="row" style="justify-content:space-between"><div class="row">${NM.map((n,i)=>`<button data-who="${i}" class="${who===i?'on':''}">${n}</button>`).join('')}</div><div class="row"><button data-theme-btn aria-label="Gelap / terang">${isDark()?'☀️':'🌙'}</button><button data-lang aria-label="Bahasa / Language">${lang==='en'?'ID':'EN'}</button>${tab==='today'||tab==='meal'?`<button data-shift="-7" aria-label="Pekan sebelumnya">‹</button><button data-shift="7" aria-label="Pekan berikutnya">›</button>`:''}</div></div>`;
+ if(tab==='today'||tab==='meal'){h+='<div class="wk">';for(let i=0;i<7;i++){const s=add(mon,i),done=(logs[key(s)]||{}).done;h+=`<button data-day="${s}" class="${s===sel?'on':''}">${DN[dt(s).getDay()]}<b>${dt(s).getDate()}</b><i class="${done?'d':''}"></i></button>`}
+ if(tab==='meal'){h+=`</div><h1>Makan</h1><div>${dt(sel).toLocaleDateString(lang==='en'?'en-GB':'id-ID',{weekday:'long',day:'numeric',month:'short'})}</div>`}else{const pt=(PTW[w]||[]).includes(dt(sel).getDay());
+ h+=`</div><div class="hero"><div><div>${dt(sel).toLocaleDateString(lang==='en'?'en-GB':'id-ID',{weekday:'long',day:'numeric',month:'short'})}${w>0?' · pekan '+w:' · percobaan'}</div><h1>${p?p[0]:'Istirahat'}</h1>${p?`<div class="row" style="gap:18px;margin-top:10px"><span><span class="big">${it.length}</span><br>gerakan</span><span><span class="big">±60</span><br>menit</span></div>`:'<p>Hari tanpa latihan.</p>'}${pt?'<p><b>Jadwal bersama PT</b></p>':''}${w<1?'<p>Program mulai 4 Januari.</p>':''}</div>${p?body(m):''}</div>`}}
+ else h+=`<h1 style="margin-top:14px">${tab==='prog'?'Progres':tab==='plan'?'Program':'Halo, '+NM[who]}</h1>${tab==='home'?`<div>${dt(today).toLocaleDateString(lang==='en'?'en-GB':'id-ID',{weekday:'long',day:'numeric',month:'long'})}</div>`:''}`;
+ head.innerHTML=h;
+ const tb=head.querySelector('[data-theme-btn]');if(tb)tb.onclick=()=>{theme=isDark()?'light':'dark';try{localStorage.setItem('lktheme',theme)}catch(e){}paint();render()};
+ const lb=head.querySelector('[data-lang]');if(lb)lb.onclick=()=>{lang=lang==='en'?'id':'en';try{localStorage.setItem('lklang',lang)}catch(e){}location.reload()};
+ head.querySelectorAll('[data-who]').forEach(b=>b.onclick=()=>{who=+b.dataset.who;pick='';draft=null;changing=null;try{localStorage.setItem('who',who)}catch(e){}render()});
+ head.querySelectorAll('[data-shift]').forEach(b=>b.onclick=()=>{sel=add(sel,+b.dataset.shift);render()});
+ head.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{draft=null;changing=null;mvmsg='';sel=b.dataset.day;render()})}
+const DAYS=[['wfo','🏢','WFO'],['wfh','🏠','WFH'],['off','🌴','Libur']];
+function dayDoc(s,w=who){const k=key(s,w);return[k,logs[k]||(logs[k]={who:w,date:s,ex:{},swap:{}})]}
+/* someone who has not said counts as free on weekends */
+const free=(s,w)=>{const d=(logs[key(s,w)]||{}).day;return d?d!=='wfo':[0,6].includes(dt(s).getDay())};
+const together=s=>free(s,0)&&free(s,1)&&!!(planFor(s,0)||planFor(s,1));
+function dayCard(s){const l=logs[key(s)]||{},m=l.more||{},off=l.day==='off'||(!l.day&&[0,6].includes(dt(s).getDay()));
+ let h=`<div class="c"><b>${s===today?'Hari ini kamu WFO, WFH, atau libur?':'Hari itu WFO, WFH, atau libur?'}</b><div class="chips">${DAYS.map(d=>`<button data-st="${d[0]}" data-for="${s}" class="${l.day===d[0]?'on':''}">${d[1]} ${d[2]}</button>`).join('')}</div>`;
+ if(l.day==='wfh')h+='<p class="mut">Tetap ke gym sesuai program.</p>';
+ if(off){h+=`<p class="mut">Waktu lebih longgar? Boleh tambah:</p><div class="chips">${[['walk','Kardio +15 menit'],['set','+1 set'],['cls','Kelas FTL']].map(x=>`<button data-more="${x[0]}" data-for="${s}" class="${m[x[0]]?'on':''}" aria-pressed="${!!m[x[0]]}">${x[1]}</button>`).join('')}</div>`;
+  if(!planFor(s))h+='<p class="mut">Ini hari istirahat. Usahakan tetap ada 1 hari rest total per minggu.</p>';if(m.cls)h+='<p class="mut">Kelas FTL boleh menggantikan sesi Jumat atau kardio Rabu.</p>'}
+ if(together(s))h+=`<p><b>🤝 Bisa latihan bareng</b></p>`;
+ return h+'</div>'}
+function moveCard(){const m=monday(sel);return `<div class="c"><b>Pindah jadwal</b><br><small>Tukar sesi hari ini dengan hari lain di minggu yang sama. Jadwal orang satunya tidak ikut berubah.</small><select id="move" style="margin-top:6px"><option value="">Tukar dengan…</option>${weekDays(m).filter(s=>s!==sel&&s!=='2027-07-17').map(s=>`<option value="${s}">${DN[dt(s).getDay()]} ${dt(s).getDate()}: ${planFor(s)?planFor(s)[0]:'Istirahat'}</option>`).join('')}</select><p class="mut" id="mv">${mvmsg}</p></div>`}
+let mvmsg='';
+function wireDay(){
+ main.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{if(!ready)return;const[k,l]=dayDoc(b.dataset.for);if(l.day===b.dataset.st)delete l.day;else l.day=b.dataset.st;if(l.day&&l.day!=='off'&&![0,6].includes(dt(l.date).getDay()))delete l.more;save(k);render()});
+ main.querySelectorAll('[data-more]').forEach(b=>b.onclick=()=>{if(!ready)return;const[k,l]=dayDoc(b.dataset.for);l.more=l.more||{};l.more[b.dataset.more]=!l.more[b.dataset.more];save(k);render()});
+ if($('move'))$('move').onchange=e=>{const o=e.target.value;if(!ready||!o)return;const ticked=s=>Object.values((logs[key(s)]||{}).ex||{}).some(a=>a.some(x=>x&&x.ok));
+  if(sel==='2027-07-17'||ticked(sel)||ticked(o)){mvmsg='Tidak bisa ditukar: sudah ada set yang dicentang.';render();return}
+  const a=planDay(sel),b=planDay(o),[k1,l1]=dayDoc(sel),[k2,l2]=dayDoc(o);l1.plan=b;l2.plan=a;mvmsg='Sudah ditukar.';save(k1);save(k2);render()}}
+function today_(){const it=list(sel),w=week(sel),deload=w>0&&w%12===0;let h=`<p class="mut" id="st">${esc(status)}</p>`;
+ h+=dayCard(sel);
+ if(!it.length)return h+'<div class="c">Istirahat juga bagian dari program. Jalan santai boleh.</div>'+picker()+moveCard();
+ h+='<div class="c"><b>Pemanasan 6 menit</b><br><small>Treadmill 3 menit, lalu squat, glute bridge, arm circle, cat-cow.</small></div>';
+ it.forEach(x=>{const e=E[x.id],g=suggest(x.id),saved=((logs[key()]||{}).ex||{})[x.id]||[],n=(((logs[key()]||{}).sets)||{})[x.id]||Math.max(1,e.s-(deload&&e.s>1?1:0))+(more().set&&e.kg?1:0),reps=x.min||x.reps||e.r,sw=x.replaced||x.extra?null:SWAP[x.base];
+  h+=`<div class="c"><div class="ex"><div class="fig" data-fig="${x.id}">${frame(x.id,0)}</div><div><h3 style="font-size:15px">${e.n}</h3><div>${n} × ${reps}${g.kg!==''?` · <b style="color:var(--acc)">${g.kg} kg</b>`:''}</div><small>${g.why}</small>${sw?`<div><button data-swap="${x.base}" data-bar="${x.id===sw[0]?0:1}">Ganti ke ${x.id===sw[0]?'dumbel':'barbel'}</button></div>`:''}</div></div>`;
+  for(let i=0;i<n;i++){const v=saved[i]||{};h+=`<div class="set" data-ex="${x.id}" data-i="${i}" data-rest="${e.rest}"><span>${i+1}</span>${e.kg?`<input id="${x.id}-${i}-kg" data-f="kg" inputmode="decimal" aria-label="Beban kg set ${i+1}" placeholder="${g.kg===''?'':g.kg+' '}kg" value="${esc(v.kg)}">`:'<span class="mut">tanpa beban</span>'}<input id="${x.id}-${i}-r" data-f="reps" inputmode="numeric" aria-label="Rep set ${i+1}" data-def="${reps}" data-kg="${g.kg}" placeholder="${reps}${x.min?' menit':''}" value="${esc(v.reps)}"><button data-ok class="${v.ok?'on':''}" aria-pressed="${!!v.ok}" aria-label="Set ${i+1} selesai">✓</button></div>`}
+  if(HOW[x.id])h+=`<details><summary>Cara melakukan</summary><p>${HOW[x.id][lang==='en'?1:0]}</p></details>`;
+  const note=((logs[key()]||{}).note||{})[x.id],old=note===undefined?Object.values(logs).filter(l=>l.who===who&&l.date<sel&&l.note&&l.note[x.id]!==undefined).sort((a,b)=>b.date.localeCompare(a.date))[0]:null;
+  h+=`<div class="chips"><button data-sets="${x.id}" data-n="${n-1}" aria-label="Kurangi set">− set</button><button data-sets="${x.id}" data-n="${n+1}" aria-label="Tambah set">+ set</button>${x.extra?`<button data-del="${x.id}">Hapus</button>`:x.base!=='walk'?`<button data-change="${x.base}">Ganti</button>`:''}${x.replaced?`<button data-undo="${x.base}">Balikkan</button>`:''}</div><input class="txt" data-note="${x.id}" aria-label="Catatan" placeholder="Catatan (mis. setelan kursi)" value="${esc(note??(old?old.note[x.id]:''))}"></div>`});
+ const done=(logs[key()]||{}).done;
+ return h+picker()+moveCard()+`<div class="c"><b>Peregangan 6 menit</b><br><small>Hip flexor, hamstring, figure 4, dada, lat. 30 detik per sisi.</small></div><button id="fin" class="${done?'on':''}" style="width:100%;padding:14px">${done?'✓ Latihan selesai':'Selesaikan latihan'}</button>`}
+let changing=null,pmsg='';
+function picker(){const opts=Object.keys(E).filter(i=>i!=='walk').sort((a,b)=>E[a].n.localeCompare(E[b].n)).map(i=>`<option value="${i}">${esc(E[i].n)}</option>`).join('');
+ return `<div class="c" id="picker"><b>${changing?'Ganti '+esc(E[changing].n)+' dengan':'Tambah gerakan'}</b><select id="addsel" style="margin-top:6px"><option value="">Pilih gerakan…</option>${opts}</select><input class="txt" id="newex" placeholder="atau ketik nama gerakan baru"><button id="addex" style="margin-top:8px">${changing?'Ganti':'Tambahkan'}</button><p class="mut">${pmsg}</p></div>`}
+/* custom exercises live inside each day's doc so they sync */
+function loadCustom(){Object.values(logs).forEach(l=>Object.entries(l.custom||{}).forEach(([id,n])=>{if(!E[id])E[id]={n,s:3,r:10,kg:[0,0],rest:90,m:[],step:2.5}}))}
+/* [name, kcal, protein g] per usual portion, estimates */
+/* [name, kcal, protein, carbs, fat, fibre, sugar, sodium mg] */
+const FOOD=[['Nasi putih 100 g',130,3,29,0,0,0,1],['Telur 1 butir',75,6,1,5,0,0,62],['Roti gandum 1 lembar',80,4,14,1,2,2,150],['Pisang 1 buah',100,1,26,0,3,14,1],['Susu 250 ml',150,8,12,8,0,12,100],['Dada ayam 100 g',165,31,0,4,0,0,75],['Ikan 100 g',130,22,0,4,0,0,80],['Tempe 50 g',100,10,8,6,3,0,5],['Tahu 100 g',80,8,2,5,1,0,10],['Sayur 1 mangkuk',60,3,10,1,4,3,30],['Greek yogurt 150 g',120,13,6,4,0,6,60],['Buah 1 porsi',70,1,18,0,3,12,2],['Kacang 20 g',115,5,4,10,2,1,5],['Minyak 1 sdm',120,0,0,14,0,0,0],['Nasi goreng 1 piring',600,18,75,25,3,5,1100],['Soto ayam + nasi',450,25,55,12,3,3,1200],['Gado-gado + telur',500,20,45,28,8,10,800],['Sate ayam 10 tusuk',450,35,20,26,3,14,900],['Mie instan 1 bungkus',380,8,54,15,2,4,1500],['Kopi susu gula aren',220,4,32,8,0,25,90]];
+const GOAL=[[2050,140],[1950,90]];
+const NUT=['k','p','c','f','fb','g','na'],LAB=['kkal','Protein g','Karbo g','Lemak g','Serat g','Gula g','Natrium mg'];
+/* daily: kcal, protein, carbs, fat, fibre (at least), sugar (at most), sodium mg (at most) */
+const DAY=[[2050,140,235,60,30,50,2000],[1950,90,260,60,25,50,2000]],CUPS=[10,8];
+const MENUX=[[[2,15,0,0,190],[85,20,7,5,700],[35,11,3,28,160],[70,18,5,3,500]],[[1,10,0,0,125],[80,18,6,4,600],[42,19,4,30,170],[78,18,5,3,500]]];
+/* [slot, food, kcal, protein] */
+const MENU=[[['Pagi','3 telur',225,18],['Siang','Nasi 200 g, ayam bakar 150 g, tempe, sayur',790,65],['Nyemil','Greek yogurt, buah, susu 250 ml',340,22],['Malam','Nasi 150 g, ikan 150 g, tahu, sayur',650,48]],
+[['Pagi','2 telur',150,12],['Siang','Nasi 200 g, ayam 80 g, tempe, sayur',675,44],['Nyemil','Greek yogurt, buah, kacang, susu 250 ml',455,26],['Malam','Nasi 200 g, ikan 80 g, tahu, sayur',625,32]]];
+const TIP=['Beli atau katering: minta lauk protein dobel, sambal dan kuah santan dipisah, pilih yang dibakar, dikukus, atau direbus.','Meal prep: masak ayam, tempe, dan sayur untuk 3 hari, simpan di kulkas. Ikan lebih enak dimasak di hari yang sama.'];
+const menuCard=()=>`<div class="c"><b>Saran menu</b><br><small>${TIP[who]}</small>${MENU[who].map((m,i)=>`<div class="li"><span><b>${m[0]}</b><br>${m[1]}<br><small>±${m[2]} kkal · ${m[3]} g protein</small></span><button data-menu="${i}">Catat</button></div>`).join('')}</div>`;
+let keymsg='',draft=null,aimsg='',busy=false,aikey='';try{aikey=localStorage.getItem('lkai')||''}catch(e){}
+const SLOTS=['Sarapan','Snack pagi','Makan siang','Snack sore','Makan malam','Snack malam'];
+const nowSlot=()=>{const h=new Date().getHours();return h<10?0:h<11?1:h<15?2:h<18?3:h<21?4:5};
+let slot=null;const curSlot=()=>slot??nowSlot();
+const meals=()=>((logs[key()]||{}).meals)||[];
+let qty=1,keyedit=false;
+const r1=v=>Math.round(v*10)/10;
+const scale=(x,q)=>{const o={n:(q===1?'':(q===.5?'½ ':q===1.5?'1½ ':q+'× '))+x.n};NUT.forEach(k=>{if(x[k]!=null)o[k]=r1(x[k]*q)});return o};
+const fromFood=f=>({n:f[0],k:f[1],p:f[2],c:f[3],f:f[4],fb:f[5],g:f[6],na:f[7]});
+const sum=(a,q)=>a.reduce((t,x)=>t+(+x[q]||0),0);
+function addMeals(a,at=curSlot()){const l=log();l.meals=[...(l.meals||[]),...a.map(x=>({...x,s:at}))];save(key())}
+function recent(){const seen=new Set(),out=[];Object.values(logs).filter(l=>l.who===who&&l.meals).sort((a,b)=>b.date.localeCompare(a.date)).forEach(l=>[...l.meals].reverse().forEach(m=>{const n=m.n.replace(/^(½|1½|\d+×) /,'');if(n===m.n&&!seen.has(n)&&out.length<40){seen.add(n);const{s,...rest}=m;out.push(rest)}}));return out}
+let found=[];
+function results(q){const t=q.trim().toLowerCase(),r=recent();found=t?[...r,...FOOD.map(fromFood).filter(f=>!r.some(x=>x.n===f.n))].filter(x=>x.n.toLowerCase().includes(t)).slice(0,8):r.slice(0,6);
+ if(!found.length)return t?'<p class="mut">Tidak ketemu. Isi manual di bawah.</p>':'<p class="mut">Makanan yang pernah dicatat akan muncul di sini.</p>';
+ return (t?'':'<p style="margin:8px 0 0"><small>Terakhir dimakan</small></p>')+found.map((x,i)=>`<div class="li"><span>${esc(x.n)}<br><small>${Math.round(x.k*qty)} kkal · ${r1(x.p*qty)} g protein</small></span><button data-pick="${i}" aria-label="Tambah">＋</button></div>`).join('')}
+function ring(eaten,goal){const left=goal-eaten,C=2*Math.PI*52,fill=Math.min(1,eaten/goal)*C;
+ return `<div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle cx="60" cy="60" r="52" class="v${left<0?' over':''}" stroke-dasharray="${fill} ${C}" transform="rotate(-90 60 60)"/></svg><div><b>${Math.abs(Math.round(left))}</b><small>${left<0?'kkal lebih':'kkal tersisa'}</small></div></div>`}
+const nbar=(n,v,max,u,limit)=>`<div class="row" style="justify-content:space-between"><small>${n}</small><small>${Math.round(v)} / ${max} ${u}</small></div><div class="meter${limit&&v>max?' over':''}"><span style="width:${Math.min(100,v/max*100)}%"></span></div>`;
+function weekly(){const days=[6,5,4,3,2,1,0].map(i=>add(sel,-i)),data=days.map(d=>(logs[key(d)]||{}).meals||[]),used=data.filter(a=>a.length),g=DAY[who];
+ let h='<div class="c"><b>Rekap 7 hari</b>';
+ if(!used.length)return h+'<p class="mut">Muncul setelah ada catatan makan.</p></div>';
+ const tot=data.map(a=>sum(a,'k')),max=Math.max(g[0],...tot),avg=q=>Math.round(used.reduce((t,a)=>t+sum(a,q),0)/used.length);
+ h+=`<div class="bars">${days.map((d,i)=>`<div><b>${tot[i]?Math.round(tot[i]):''}</b><span style="height:${Math.round(tot[i]/max*100)}px"></span>${dt(d).getDate()}/${dt(d).getMonth()+1}</div>`).join('')}</div>`;
+ h+=`<p><small>Rata-rata per hari yang dicatat</small></p><div class="macros">${[['Kalori',avg('k'),'kkal'],['Protein',avg('p'),'g'],['Karbo',avg('c'),'g'],['Lemak',avg('f'),'g']].map(([n,v,u])=>`<div><b>${v}</b><small>${u}</small><small>${n}</small></div>`).join('')}</div>`;
+ h+=`<p><small>Hari capai protein</small> <b>${used.filter(a=>sum(a,'p')>=g[1]*.9).length} / ${used.length}</b></p></div>`;return h}
+function meal(){const m=meals(),g=DAY[who],t=NUT.map(q=>sum(m,q)),water=(logs[key()]||{}).water||0,prev=(logs[key(add(sel,-1))]||{}).meals||[];
+ let h=`<p class="mut" id="st">${esc(status)}</p><div class="c"><div class="row" style="gap:14px;flex-wrap:nowrap">${ring(t[0],g[0])}<div style="flex:1;min-width:0">${nbar('Protein',t[1],g[1],'g')}${nbar('Karbo',t[2],g[2],'g')}${nbar('Lemak',t[3],g[3],'g')}</div></div>
+ <p><small>Dimakan</small> <b>${Math.round(t[0])}</b> <small>dari</small> <b>${g[0]}</b> <small>kkal</small></p>${nbar('Serat (minimal)',t[4],g[4],'g')}${nbar('Gula (batas)',t[5],g[5],'g',1)}${nbar('Natrium (batas)',t[6],g[6],'mg',1)}<small>Semua angka perkiraan.</small>${m.some(x=>x.c==null)?'<br><small>Sebagian catatan lama belum punya data karbo dan lemak.</small>':''}</div>`;
+ h+='<div class="c">'+SLOTS.map((n,j)=>{const it=m.map((x,i)=>[x,i]).filter(([x])=>x.s===j),before=prev.filter(x=>x.s===j);
+  return `<div class="slot"><div class="row" style="justify-content:space-between"><span><b>${n}</b>${it.length?` <small>${Math.round(sum(it.map(x=>x[0]),'k'))} kkal</small>`:''}</span><button data-addto="${j}" aria-label="Tambah">＋</button></div>${it.map(([x,i])=>li(x,i)).join('')}${!it.length&&before.length?`<button class="copy" data-copy="${j}">Salin kemarin</button>`:''}</div>`}).join('')
+  +(m.some(x=>x.s==null)?'<div class="slot"><b>Lainnya</b>'+m.map((x,i)=>x.s==null?li(x,i):'').join('')+'</div>':'')+'</div>';
+ h+=`<div class="c" id="addbox"><b>Tambah makanan</b><div class="chips" id="slots">${SLOTS.map((n,i)=>`<button data-slot="${i}" class="${curSlot()===i?'on':''}">${n}</button>`).join('')}</div>`;
+ h+=aikey?`<div class="chips"><button id="snap" class="on go" ${busy?'disabled':''}>${busy?'Membaca… (maks. 1 menit)':'📷 Foto makanan / label gizi'}</button></div>`:'<p><small>Untuk foto: aktifkan dulu di kartu "Baca foto" di bawah.</small></p>';
+ h+=`<p class="mut">${esc(aimsg)}</p>`;
+ if(draft)h+='<div id="drafts"><small>Cek dan betulkan sebelum disimpan. Waktu makan bisa diganti di atas.</small>'+draft.map((x,i)=>`<div class="dr"><input class="txt" data-d="${i}" data-f="n" value="${esc(x.n)}" aria-label="Nama"><div class="nine">${NUT.map((q,j)=>`<label><small>${LAB[j]}</small><input class="txt" data-d="${i}" data-f="${q}" inputmode="decimal" value="${esc(x[q]??'')}"></label>`).join('')}</div></div>`).join('')+'<div class="chips"><button id="dsave" class="on">Simpan</button><button id="ddrop">Buang</button></div></div>';
+ h+=`<input class="txt" id="q" type="search" placeholder="Cari makanan…" autocomplete="off"><div class="chips" id="qty"><small>Porsi</small>${[.5,1,1.5,2].map(q=>`<button data-qty="${q}" class="${qty===q?'on':''}">${q===.5?'½':q===1.5?'1½':q}×</button>`).join('')}</div><div id="res">${results('')}</div>`;
+ h+=`<details><summary>Isi manual</summary><input class="txt" id="mn" placeholder="Nama makanan"><div class="nine">${NUT.map((q,j)=>`<label><small>${LAB[j]}</small><input class="txt" id="m_${q}" inputmode="decimal"></label>`).join('')}</div><button id="madd" style="margin-top:8px">Tambah</button></details></div>`;
+ h+=`<div class="c"><div class="row" style="justify-content:space-between"><b>Air minum</b><span><b>${water}</b> <small>/ ${CUPS[who]} gelas</small></span></div><div class="meter"><span style="width:${Math.min(100,water/CUPS[who]*100)}%"></span></div><div class="row"><button data-water="-1" aria-label="Kurangi air">−</button><button data-water="1" class="on">＋ 1 gelas (250 ml)</button></div></div>`;
+ h+=weekly()+menuCard();
+ h+=aikey&&!keyedit?`<div class="c"><b>Baca foto</b> <small>✓ aktif</small><p id="akm" role="status"><b>${keymsg}</b></p><button id="akedit">Ganti key</button></div>`
+  :`<div class="c"><b>Baca foto</b><br><small>Butuh API key gratis dari Google AI Studio, cukup diisi sekali. Disimpan di HP ini dan di database sinkron kalian (terkunci kode keluarga), jadi HP pasangan ikut aktif. Foto dikirim ke Google dan di paket gratis bisa dipakai Google untuk mengembangkan produknya.</small><input class="txt" id="ak" type="password" placeholder="Gemini API key" value="${esc(aikey)}"><button id="aksave" style="margin-top:8px">Simpan key</button><p id="akm" role="status"><b>${keymsg}</b></p></div>`;
+ return h}
+const li=(x,i)=>`<div class="li"><span>${esc(x.n)}<br><small>${Math.round(x.k)} kkal · P ${r1(x.p)} · K ${x.c==null?'–':r1(x.c)} · L ${x.f==null?'–':r1(x.f)}</small></span><button data-mdel="${i}" aria-label="Hapus">✕</button></div>`;
+function shrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,1024/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.8).split(',')[1])};im.onerror=()=>no(new Error('foto tidak bisa dibuka'));im.src=u})}
+async function gemini(model,body){const stop=new AbortController(),t=setTimeout(()=>stop.abort(),window.LK_TIMEOUT||30000);
+ try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+(body?':generateContent':''),{method:body?'POST':'GET',signal:stop.signal,headers:{'x-goog-api-key':aikey,...(body?{'Content-Type':'application/json'}:{})},body:body&&JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error?.message||'HTTP '+r.status),{code:r.status});return j}finally{clearTimeout(t)}}
+const why=x=>(x.name==='AbortError'?'Google terlalu lama menjawab. Cek sinyal, lalu coba lagi.':x.code===429?'Jatah gratis sedang habis. Coba lagi beberapa menit.':[400,401,403].includes(x.code)?'Key ditolak Google. Salin ulang key-nya.':x.code>=500?'Server Google sedang sibuk. Coba lagi.':x.code?'Ada masalah di Google.':'Tidak bisa terhubung.')+' ['+(x.code||x.name)+': '+String(x.message).slice(0,120)+']';
+async function readPhoto(b64){const prompt='Ini foto makanan atau label gizi (masakan Indonesia mungkin). Daftar tiap makanan yang terlihat, perkirakan porsinya, kalori k (kkal), protein p, karbohidrat c, lemak f, serat fb, gula g (semua gram) dan natrium na (mg). Jika label gizi, baca angkanya per sajian. Jawab hanya JSON array: [{"n":"nama + porsi","k":0,"p":0,"c":0,"f":0,"fb":0,"g":0,"na":0}] dengan angka perkiraanmu. Jika bukan makanan, jawab [].';
+ let err;for(const model of ['gemini-3.5-flash-lite','gemini-3.8-flash']){try{const j=await gemini(model,{contents:[{parts:[{text:prompt},{inline_data:{mime_type:'image/jpeg',data:b64}}]}],generationConfig:{responseMimeType:'application/json'}});
+   const text=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');let a=JSON.parse(text.replace(/```json|```/g,'').trim());if(!Array.isArray(a))a=a.items||[a];
+   return a.slice(0,15).map(x=>({n:String(x.n).slice(0,80),...Object.fromEntries(NUT.map(q=>[q,r1(Math.max(0,+x[q]||0))]))}))}
+  catch(x){err=x;if([400,401,403].includes(x.code))break}}
+ throw err}
+function wireMeal(){const on=(id,f)=>{const el=$(id);if(el)el.onclick=f};
+ const each=(q,f)=>main.querySelectorAll(q).forEach(b=>b.onclick=()=>f(b));
+ const mark=(q,v,a)=>main.querySelectorAll(q).forEach(b=>b.className=+b.dataset[a]===v?'on':'');
+ each('[data-slot]',b=>{slot=+b.dataset.slot;mark('[data-slot]',slot,'slot')});
+ each('[data-addto]',b=>{slot=+b.dataset.addto;mark('[data-slot]',slot,'slot');$('addbox').scrollIntoView({behavior:'smooth'})});
+ each('[data-copy]',b=>{if(!ready)return;const j=+b.dataset.copy;addMeals(((logs[key(add(sel,-1))]||{}).meals||[]).filter(x=>x.s===j).map(x=>({...x})),j);render()});
+ each('[data-water]',b=>{if(!ready)return;const l=log();l.water=Math.max(0,Math.min(30,(l.water||0)+ +b.dataset.water));save(key());render()});
+ const picks=()=>each('[data-pick]',b=>{if(!ready)return;addMeals([scale(found[+b.dataset.pick],qty)]);qty=1;render()});picks();
+ const find=()=>{$('res').innerHTML=results($('q').value);translate($('res'));picks()};
+ if($('q'))$('q').oninput=find;
+ each('[data-qty]',b=>{qty=+b.dataset.qty;mark('[data-qty]',qty,'qty');find()});
+ each('[data-menu]',b=>{if(!ready)return;const i=+b.dataset.menu,m=MENU[who][i],x=MENUX[who][i];addMeals([{n:m[1],k:m[2],p:m[3],c:x[0],f:x[1],fb:x[2],g:x[3],na:x[4]}],{Pagi:0,Siang:2,Nyemil:3,Malam:4}[m[0]]);render()});
+ on('snap',()=>$('photo').click());
+ if($('photo'))$('photo').onchange=async e=>{const f=e.target.files[0];if(!f)return;e.target.value='';busy=true;aimsg='';draft=null;render();const day=sel,w=who;
+  try{const a=await readPhoto(await shrink(f));if(a.length){draft=a;setTimeout(()=>$('drafts')?.scrollIntoView({behavior:'smooth'}),50)}aimsg=a.length?'':'Tidak terlihat ada makanan.';if(day!==sel||w!==who){sel=day;who=w}}catch(x){aimsg='Gagal membaca. '+why(x)}busy=false;render()};
+ main.querySelectorAll('[data-d]').forEach(i=>i.oninput=()=>draft[+i.dataset.d][i.dataset.f]=i.value);
+ const num=v=>{const n=parseFloat(String(v).replace(',','.'));return n>0?r1(n):0};
+ on('dsave',()=>{if(!ready)return;addMeals(draft.map(x=>({n:x.n,...Object.fromEntries(NUT.map(q=>[q,num(x[q])]))})));draft=null;render()});
+ on('ddrop',()=>{draft=null;render()});
+ on('madd',()=>{const n=$('mn').value.trim();if(!ready||!n)return;addMeals([{n,...Object.fromEntries(NUT.filter(q=>q==='k'||q==='p'||$('m_'+q).value!=='').map(q=>[q,num($('m_'+q).value)]))}]);render()});
+ each('[data-mdel]',b=>{if(!ready)return;const l=log();l.meals.splice(+b.dataset.mdel,1);save(key());render()});
+ on('akedit',()=>{keyedit=true;keymsg='';render()});
+ on('aksave',async()=>{aikey=$('ak').value.replace(/[^A-Za-z0-9._-]/g,'');try{localStorage.setItem('lkai',aikey)}catch(e){}
+  logs[KK]={who:0,date:'1970-01-01',ex:{},swap:{},ai:aikey};save(KK);
+  if(!aikey){keymsg='Key dikosongkan.';render();return}keymsg='Mengecek key…';render();
+  try{await gemini('gemini-3.5-flash-lite');keymsg='✓ Key tersimpan dan aktif.';keyedit=false}catch(x){keymsg='Key tersimpan, tapi belum bisa dipakai: '+why(x);keyedit=true}render()})}
+/* the photo key is kept once, in the family's own database, so both phones get it */
+const KK='k_1970-01-01';
+function adoptKey(){const d=logs[KK];
+ if(!d){if(aikey){logs[KK]={who:0,date:'1970-01-01',ex:{},swap:{},ai:aikey};save(KK)}return false}
+ if(d.ai===undefined||d.ai===aikey)return false;aikey=d.ai;try{localStorage.setItem('lkai',aikey)}catch(e){}return true}
+function wireEx(){
+ main.querySelectorAll('[data-sets]').forEach(b=>b.onclick=()=>{if(!ready)return;const n=Math.max(1,Math.min(10,+b.dataset.n)),id=b.dataset.sets,l=log();(l.sets=l.sets||{})[id]=n;if(l.ex[id])l.ex[id]=l.ex[id].slice(0,n);save(key());render()});
+ main.querySelectorAll('[data-note]').forEach(i=>{i.disabled=!ready;i.oninput=()=>{const l=log();(l.note=l.note||{})[i.dataset.note]=i.value;save(key())}});
+ main.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(!ready)return;const l=log();l.extra=(l.extra||[]).filter(i=>i!==b.dataset.del);delete l.ex[b.dataset.del];save(key());render()});
+ main.querySelectorAll('[data-change]').forEach(b=>b.onclick=()=>{changing=b.dataset.change;render();$('picker').scrollIntoView()});
+ main.querySelectorAll('[data-undo]').forEach(b=>b.onclick=()=>{if(!ready)return;const l=log();delete l.rep[b.dataset.undo];save(key());render()});
+ if($('addex'))$('addex').onclick=()=>{if(!ready)return;const name=$('newex').value.trim().slice(0,60);let id=$('addsel').value;if(!name&&!id)return;const l=log();
+  if(name){id='c_'+Date.now().toString(36);(l.custom=l.custom||{})[id]=name;loadCustom()}
+  if(list(sel).some(x=>x.id===id)){pmsg='Gerakan itu sudah ada hari ini.';render();return}pmsg='';
+  if(changing){(l.rep=l.rep||{})[changing]=id;changing=null}else if(!(l.extra=l.extra||[]).includes(id))l.extra.push(id);save(key());render()}}
+function prog(){const mine=Object.values(logs).filter(l=>l.who===who);const ids=[...new Set(mine.flatMap(l=>Object.keys(l.ex||{}).filter(id=>E[id]&&E[id].kg&&l.ex[id].some(x=>x&&x.ok))))];
+ const done=mine.filter(l=>l.done).length;let h=`<div class="c"><span class="big" style="font-size:30px">${done}</span> latihan selesai</div>`;
+ if(!ids.length)return h+'<div class="c">Grafik muncul setelah ada set yang dicentang.</div>';
+ if(!ids.includes(pick))pick=ids[0];const pts=history(pick,'9999').reverse().slice(-12).map(l=>[l.date,Math.max(...l.ex[pick].filter(x=>x&&x.ok).map(x=>+x.kg||0))]);const max=Math.max(...pts.map(p=>p[1]),1);
+ return h+`<select id="pick" aria-label="Pilih gerakan">${ids.map(i=>`<option value="${i}"${i===pick?' selected':''}>${E[i].n}</option>`).join('')}</select><div class="c"><b>Beban tertinggi per sesi (kg)</b><div class="bars">${pts.map(p=>`<div><b>${p[1]}</b><span style="height:${Math.round(p[1]/max*120)}px"></span>${dt(p[0]).getDate()}/${dt(p[0]).getMonth()+1}</div>`).join('')}</div></div>`}
+function program(){return [1,2,3,4,5,6].map(i=>{const p=PLAN[who][i],m=new Set(p[1].split(' ').flatMap(id=>E[id].m));return `<div class="c ex"><div style="background:var(--bg);border-radius:12px">${body(m)}</div><div><h3 style="font-size:15px">${DN[i]}: ${p[0]}</h3><small>${p[1].split(' ').map(id=>E[id].n.split(' (')[0]).join(', ')}</small></div></div>`}).join('')+'<div class="c">Minggu istirahat total. Jumat opsional. Pekan 12, 24, 36, 48, 60 kurangi 1 set. Nyeri sendi: stop dan tanya coach.</div><div class="c"><b>Sinkron dua HP</b><br><small>'+(cfg?'Aktif. Isi ulang untuk mengganti.':'Isi data dari Supabase dan kode kalian.')+'</small><input id="su" placeholder="Project URL (https://….supabase.co)" value="'+esc(cfg&&cfg.url)+'" style="width:100%;margin-top:8px;padding:10px;font-size:16px"><input id="sk" placeholder="Publishable key" value="'+esc(cfg&&cfg.key)+'" style="width:100%;margin-top:6px;padding:10px;font-size:16px"><input id="sc" type="password" placeholder="Kode keluarga" value="'+esc(cfg&&cfg.code)+'" style="width:100%;margin-top:6px;padding:10px;font-size:16px"><button id="con" style="margin-top:8px">Sambungkan</button><p id="sm" class="mut"></p></div><div class="c"><b>Cadangan data</b><br><small>Unduh cadangan sesekali.</small><div class="row" style="margin-top:8px"><button id="exp">Unduh cadangan</button><button id="imp">Pulihkan</button></div><input type="file" id="file" accept=".json" hidden><p id="msg" class="mut"></p></div>'}
+function render(){loadCustom();header();main.innerHTML=tab==='home'?home():tab==='today'?today_():tab==='meal'?meal():tab==='prog'?prog():program();live=[...main.querySelectorAll('[data-fig]')];wireMeal();wireEx();wireHome();wireDay();
+ $('nav').innerHTML=[['home','Beranda'],['today','Latihan'],['meal','Makan'],['prog','Progres'],['plan','Program']].map(([k,n])=>`<button data-tab="${k}" class="${tab===k?'on':''}">${n}</button>`).join('');
+ $('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;changing=null;render();scrollTo(0,0)});
+ if($('con'))$('con').onclick=async()=>{const url=$('su').value.trim().replace(/\/(rest\/v1)?\/?$/,''),key=$('sk').value.trim(),code=$('sc').value;if(!/^https:\/\//.test(url)||!key||!code){$('sm').textContent='Lengkapi ketiga isian.';return}
+  cfg={url,key,code};$('sm').textContent='Menyambung…';try{const have=new Set((await rpc('lk_get',{})).map(x=>x.id));localStorage.setItem('lkcfg',JSON.stringify(cfg));for(const k in logs)if(!have.has(k))dirty[k]=++rev;keep();await sync();$('sm').textContent=status}catch(e){cfg=null;$('sm').textContent='Gagal: '+e.message}};
+ if($('exp'))$('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({...logs,[KK]:undefined})],{type:'application/json'}));a.download='latihan-kita-'+today+'.json';a.click()};
+ if($('imp'))$('imp').onclick=()=>$('file').click();
+ if($('file'))$('file').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());const ok=d&&Object.entries(d).every(([k,v])=>/^[ak]_\d{4}-\d\d-\d\d$/.test(k)&&v&&v.ex);if(!ok)throw 0;const good=cleanAll(d);Object.assign(logs,good);for(const k in good)dirty[k]=Date.now();keep();sync();$('msg').textContent='Data dipulihkan.'}catch(x){$('msg').textContent='File tidak bisa dibaca sebagai cadangan.'}};
+ translate(head);translate(main);translate($('nav'));translate($('timer'));
+ if($('pick'))$('pick').onchange=e=>{pick=e.target.value;render()};
+ main.querySelectorAll('[data-swap]').forEach(b=>b.onclick=()=>{if(!ready)return;const l=log();l.swap=l.swap||{};l.swap[b.dataset.swap]=b.dataset.bar==='1';save(key());render()});
+ main.querySelectorAll('.set').forEach(row=>{const id=row.dataset.ex,i=+row.dataset.i;
+  const slot=()=>{const l=log(),a=l.ex[id]||(l.ex[id]=[]);for(let j=0;j<=i;j++)a[j]=a[j]||{kg:'',reps:'',ok:false};return a[i]};
+  row.querySelectorAll('input').forEach(inp=>{inp.disabled=!ready;inp.oninput=()=>{slot()[inp.dataset.f]=inp.value.replace(',','.');save(key())}});
+  row.querySelector('[data-ok]').onclick=e=>{if(!ready)return;const s=slot();s.ok=!s.ok;const r=row.querySelector('[data-f="reps"]'),k=row.querySelector('[data-f="kg"]');
+   if(s.ok){if(!s.reps)s.reps=r.value=r.dataset.def;if(k&&!s.kg)s.kg=k.value=String(r.dataset.kg);if(+row.dataset.rest)rest(+row.dataset.rest)}
+   e.currentTarget.className=s.ok?'on':'';e.currentTarget.setAttribute('aria-pressed',s.ok);save(key())}});
+ if($('fin'))$('fin').onclick=()=>{if(!ready)return;const l=log();l.done=!l.done;save(key());render()}}
+let end=0,tick;
+function rest(sec){end=Date.now()+sec*1000;$('timer').hidden=false;clearInterval(tick);const f=()=>{const left=Math.max(0,Math.ceil((end-Date.now())/1000));$('tl').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');if(!left){clearInterval(tick);$('tl').textContent=lang==='en'?'done, go':'selesai, lanjut';navigator.vibrate&&navigator.vibrate(300)}};f();tick=setInterval(f,250)}
+$('plus').onclick=()=>rest(Math.max(0,(end-Date.now())/1000)+15);$('stop').onclick=()=>{clearInterval(tick);$('timer').hidden=true};
+if(document.addEventListener)document.addEventListener('visibilitychange',()=>{const n=iso(new Date());if(!document.hidden&&n!==today){if(sel===today){sel=n;draft=null}today=n;render()}});
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(!still)requestAnimationFrame(function a(ms){const u=(1-Math.cos(ms/3200*2*Math.PI))/2;for(const el of live){const r=el.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight)el.innerHTML=frame(el.dataset.fig,u)}requestAnimationFrame(a)});
+function local(){try{logs=cleanAll(JSON.parse(localStorage.getItem('lk')))}catch(e){}ready=true;status=cfg?'Menyinkronkan…':'Tersimpan di HP ini saja';render();if(cfg){sync();addEventListener('online',sync);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()})}}
+render();
+if(typeof navigator!=='undefined'&&navigator.serviceWorker&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{});
+(async()=>{try{store=window.claude?await window.claude.use('db'):null}catch(e){store=null}
+ if(!store)return local();
+ store.collection('logs').onSnapshot(q=>{const next={};q.docs.forEach(x=>{const c=cleanAll({[x.id]:x.data()})[x.id];if(c)next[x.id]=c});
+  for(const k in timers)if(logs[k]&&next[k])next[k]=logs[k];logs=next;
+  if(!q.metadata?.fromCache){const first=!ready;ready=true;status='Data tersinkron';if(first||!main.contains(document.activeElement)||document.activeElement.tagName!=='INPUT')render()}},
+  ()=>{status='Data tidak bisa dibaca. Muat ulang halaman.';render()})})();
+</script></body></html>
