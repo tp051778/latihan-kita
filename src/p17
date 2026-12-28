@@ -1,0 +1,1 @@
+ if($('con'))$('con').onclick=async()=>{const url=$('su').value.trim().replace(/\/(rest\/v1)?\/?$/,''),key=$('sk').value.trim(),code=$('sc').value;if(!/^https:\/\//.test(url)||!key||!code){$('sm').textContent='Lengkapi ketiga isian.';return}
