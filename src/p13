@@ -1,0 +1,1 @@
+ if(d.ai===undefined||d.ai===aikey)return false;aikey=d.ai;try{localStorage.setItem('lkai',aikey)}catch(e){}return true}
