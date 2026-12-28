@@ -1,0 +1,32 @@
+const core=['Core + cardio','deadbug birddog plank sideplank mountain superman bridge'],bw=['Full body bodyweight','bwsquat pushup invrow lunge bridge dips mountain'];
+const PLAN=[{0:['Lengan, bahu, core','curl hammer pushdown triext lateral reardelt plank deadbug'],1:['Lower A','goblet rdl_db legpress legcurl calf deadbug plank'],2:['Upper A','bench_db cablerow pulldown press_db lateral facepull pushdown hammer'],3:core,4:['Lower B','thrust_db split legext backext abduct adduct sideplank'],5:bw,6:['Upper B','row_db incline straight reardelt lateral curl triext']},
+{0:['Lengan, bahu, core','curl hammer pushdown lateral reardelt plank deadbug'],1:['Full body A','goblet thrust_db bench_db pulldown deadbug'],2:['Upper','press_db cablerow incline facepull hammer pushdown plank'],3:core,4:['Lower B','thrust_db split legext backext abduct adduct sideplank'],5:bw,6:['Full body B','rdl_db split row_db lateral straight sideplank']}];
+const SWAP={rdl_db:['rdl_bb',5],goblet:['squat',6],bench_db:['bench_bb',7],press_db:['press_bb',7],thrust_db:['thrust_bb',8],row_db:['row_bb',8]};
+const PTW={1:[1,2],2:[4,6],3:[1,4],4:[2,6],5:[1],6:[1],7:[2],8:[4,6],9:[4],10:[6],11:[1],12:[2],13:[1],17:[2],21:[4],25:[6],28:[1],31:[2],34:[4],37:[6],41:[1],45:[2],49:[4]};
+const DN=['Min','Sen','Sel','Rab','Kam','Jum','Sab'],NM=['Kenneth','Audy'];
+const iso=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+const dt=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const add=(s,n)=>{const x=dt(s);x.setDate(x.getDate()+n);return iso(x)};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const START='2027-01-04',week=s=>Math.floor(Math.round((dt(s)-dt(START))/864e5)/7)+1;
+let today=iso(new Date()),who=0,sel=today,tab='today',logs={},store=null,ready=false,status='Menyambung…',pick='';
+try{who=+localStorage.getItem('who')||0}catch(e){}
+const key=(s=sel,w=who)=>(w?'a':'k')+'_'+s;
+const planDay=(s,w=who)=>(logs[key(s,w)]||{}).plan??dt(s).getDay();
+const planFor=(s,w=who)=>s==='2027-07-17'?null:PLAN[w][planDay(s,w)]||null;
+const more=(s=sel)=>(logs[key(s)]||{}).more||{};
+function list(s){const p=planFor(s);if(!p)return(((logs[key(s)]||{}).extra)||[]).filter(id=>E[id]).map(id=>({id,base:id,extra:true}));const w=week(s),sv=(logs[key(s)]||{}).swap||{};
+ const ids=p[1].split(' ').map(id=>{const sw=SWAP[id];if(!sw)return{id,base:id};const useBar=sv[id]??(!who&&w>=sw[1]);return{id:useBar?sw[0]:id,base:id}});
+ const wed=planDay(s)===3,kc=w>=25?[30,60]:w>=13?[25,40]:[15,30];ids.push({id:'walk',base:'walk',min:(who?(wed?20:12):kc[wed?1:0])+(more(s).walk?15:0)});
+ if(w>=13&&w<=24&&ids[0].id!=='walk'&&E[ids[0].id].kg)ids[0].reps=8;if(w>=37&&w<=48)ids.forEach(x=>{if(x.id!=='walk'&&E[x.id].kg)x.reps=12});const L_=logs[key(s)]||{};return extend(ids,L_)}
+function extend(ids,l){const r=l.rep||{},out=ids.map(x=>r[x.base]&&E[r[x.base]]?{id:r[x.base],base:x.base,replaced:true}:x);
+ const walk=out.pop();(l.extra||[]).forEach(id=>{if(E[id]&&!out.some(x=>x.id===id))out.push({id,base:id,extra:true})});if(walk)out.push(walk);return out}
+function history(id,before,w=who){return Object.values(logs).filter(l=>l.who===w&&l.date<before&&l.ex&&l.ex[id]&&l.ex[id].some(x=>x&&x.ok)).sort((a,b)=>b.date.localeCompare(a.date))}
+function suggest(id){const e=E[id];if(!e.kg)return{kg:'',why:''};const h=history(id,sel);if(!h.length)return e.kg[who]?{kg:e.kg[who],why:'saran awal'}:{kg:'',why:''};
+ const need=(list(sel).find(x=>x.id===id)||{}).reps||e.r;const res=l=>{const t=l.ex[id].filter(x=>x&&x.ok),kg=Math.max(...t.map(x=>+x.kg||0));return{kg,hit:t.length>=e.s-(week(l.date)%12===0?1:0)&&t.every(x=>+x.reps>=need)}};
+ const a=res(h[0]);if(a.hit)return{kg:a.kg+e.step,why:'naik, target tercapai'};if(h[1]&&!res(h[1]).hit)return{kg:Math.round(a.kg*.9*2)/2,why:'turun 10%'};return{kg:a.kg,why:'ulangi beban terakhir'}}
+let chain=Promise.resolve(),timers={};
+let cfg=null,dirty={},syncing=null;
+try{cfg=JSON.parse(localStorage.getItem('lkcfg'));dirty=JSON.parse(localStorage.getItem('lkdirty'))||{}}catch(e){}
+const keep=()=>{localStorage.setItem('lk',JSON.stringify(logs));localStorage.setItem('lkdirty',JSON.stringify(dirty))};
+const show=t=>{status=t;const s=document.getElementById('st');if(s)s.textContent=lang==='en'?tr1(t):t};
