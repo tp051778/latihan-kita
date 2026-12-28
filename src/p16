@@ -1,0 +1,3 @@
+function render(){loadCustom();header();main.innerHTML=tab==='meal'?meal():tab==='sum'?summary():tab==='arena'?arena():tab==='set'?settings():todayView();live=[...main.querySelectorAll('[data-fig]')];wireMeal();wireEx();wireHome();wireDay();wireMore();if(tab==='today'&&((logs[key()]||{}).clock||{}).pt){const t=head.querySelector('h1');if(t)t.textContent=lang==='en'?'PT session':'Sesi PT'}
+ $('nav').innerHTML=[['today','🏋️','Hari ini'],['arena','⚔️','Arena'],['meal','🍽️','Makan'],['sum','📊','Summary']].map(([k,i,n])=>`<button data-tab="${k}" class="${tab===k?'on':''}"><i aria-hidden="true">${i}</i>${n}</button>`).join('');
+ $('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;changing=null;render();scrollTo(0,0)});
