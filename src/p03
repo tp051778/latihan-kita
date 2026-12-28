@@ -1,0 +1,1 @@
+async function rpc(fn,args){const r=await fetch(cfg.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:cfg.key,'Content-Type':'application/json'},body:JSON.stringify({p_code:cfg.code,...args})});if(!r.ok)throw new Error((await r.json().catch(()=>({}))).message||'HTTP '+r.status);const t=await r.text();return t?JSON.parse(t):null}
