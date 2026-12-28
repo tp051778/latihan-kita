@@ -210,6 +210,7 @@ function clean(d){if(!d||typeof d!=='object'||!/^\d{4}-\d\d-\d\d$/.test(d.date))
  const ts=x=>{const v=Math.round(+x);return v>16e11&&v<5e12?v:0};
  if(d.clock&&ts(d.clock.in)){o.clock={in:ts(d.clock.in)};if(ts(d.clock.out)>o.clock.in)o.clock.out=ts(d.clock.out);if(typeof d.clock.pt==='boolean')o.clock.pt=d.clock.pt}
  if(d.ptnote)o.ptnote=str(d.ptnote,600);
+ if(typeof d.auto==='boolean')o.auto=d.auto;if(Array.isArray(d.pm))o.pm=d.pm.filter(x=>/^(quad|glute|ham|calf|abs|chest|tri|back|bi|sho|low|add)$/.test(x)).slice(0,12);if(Array.isArray(d.ptids))o.ptids=d.ptids.filter(id).slice(0,20);
  if(d.body&&typeof d.body==='object'){const b={};for(const q of['w','smm','bfm','pbf','vis','bmr','score'])if(+d.body[q]>0)b[q]=num(d.body[q]);if(Object.keys(b).length)o.body=b}
  if(d.date==='1970-01-02'&&Array.isArray(d.gyms))o.gyms=d.gyms.slice(0,5).filter(g=>g&&Math.abs(+g.lat)<=90&&Math.abs(+g.lng)<=180).map(g=>({lat:+g.lat,lng:+g.lng}));
  if(d.water)o.water=Math.max(0,Math.min(30,Math.round(+d.water)||0));
