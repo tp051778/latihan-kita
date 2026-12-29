@@ -54,6 +54,7 @@ css.textContent=`:root:root{--bg:#f6f3ec;--card:#fff;--fg:#1f2d33;--mut:#617279;
 body,button,input,select,textarea{font-family:ui-rounded,"SF Pro Rounded",Nunito,-apple-system,system-ui,sans-serif}
 .c,.herocard{border-radius:26px}button{border-radius:999px}header{border-radius:0 0 34px 34px}nav{border-radius:30px}
 button:active{transform:scale(.95)}
+.herocard.p0{background:linear-gradient(135deg,#e8753d,#b9522b)}.herocard.p1{background:linear-gradient(135deg,#228a74,#24566b)}
 .kcal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:10px;text-align:center}
 .kcal button{min-height:58px;padding:2px 0;border-radius:12px;background:var(--soft);display:flex;flex-direction:column;align-items:center;min-width:0;color:var(--fg)}.kcal button.now{outline:2px solid var(--acc)}
 .kyear{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);grid-template-columns:repeat(13,1fr);gap:4px;margin-top:12px}
