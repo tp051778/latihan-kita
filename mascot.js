@@ -1,6 +1,6 @@
 /* Maskot KaRa (Ken beruang, Audy kelinci), tema imut, segi enam otot, kalender, aktivitas setahun, kartu latihan. */
 (()=>{
-const T=(a,b)=>lang==='en'?b:a,O='#4a3128',HOT='#ff6a2b';
+const T=(a,b)=>lang==='en'?b:a,O='#3b2a26',HOT='#ff6a2b';
 const GRP=[['chest','Dada','Chest',['chest']],['arm','Lengan','Arms',['bi','tri']],['back','Punggung','Back',['back','low']],['leg','Kaki','Legs',['quad','glute','ham','calf','add']],['core','Perut','Core',['abs']],['sho','Bahu','Shoulders',['sho']]];
 const groups=ms=>GRP.filter(g=>g[3].some(m=>ms.includes(m))).map(g=>g[0]);
 function mascot(w,parts=[],size=64){const fur=w?'#fdf1ea':'#b9825a',belly=w?'#fff':'#f3ddc2',P=new Set(parts),back=P.size===1&&P.has('back'),c=x=>`stroke="${O}" stroke-width="6" stroke-linejoin="round" fill="${x}"`,hot=(x,y,rx,ry)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${HOT}"/>`;
@@ -41,16 +41,16 @@ function year(w){const y=today.slice(0,4),start=dt(y+'-01-01'),mondayFirst=add(y
    h+=`<i class="${!s.startsWith(y)?'out':went?(n>=12?'a2':'a1'):''}"></i>`}h+='</div>'}
  return card(`<b>${T('Aktivitas','Activity')} ${y} · ${w?'Audy':'Kenneth'}</b><br><small>${total} ${T('hari latihan. Kotak pekat: 12 set atau lebih.','training days. Darker: 12 sets or more.')}</small>${h}`)}
 
-const TINT=['#d9f5d0','#d3ecfa','#ffe3d1','#f1e0fb','#fff0bd','#ffdbe6','#d6f3ee'];
+const TINT=['#dcefd6','#d6e8f5','#fbe5d0','#dfe3f4','#f8ecc4','#d5eeea','#e8e6da'];
 function cards(){const l=logs[key()]||{};let h='';
  [1,2,3,4,5,6,0].forEach(i=>{const p=PLAN[who][i];if(!p)return;const ids=p[1].split(' ').filter(id=>E[id]),m=groups(ids.flatMap(id=>E[id].m)),top=ids.length?groups(E[ids[0]].m):m;
   h+=`<button data-card="${i}" class="kcard${planDay(sel)===i?' on':''}" style="background:${TINT[i]}">${mascot(who,top,58)}<b>${esc(p[0])}</b><small>${ids.length} ${T('gerakan','exercises')}</small><small>${ids.slice(0,3).map(id=>esc(E[id].n.split(' (')[0])).join('<br>')}</small></button>`});
- const d=card(`<b>${T('Kartu latihan','Workout cards')} 🎀</b><br><small>${sets(l)?T('Sudah ada set tercentang, jadwal tidak bisa diganti.','Sets already ticked, the session is locked.'):T('Geser, lalu ketuk kartu untuk memakainya di hari ini.','Swipe and tap a card to use it on this day.')}</small><div class="kcards">${h}</div>`);return d}
+ const d=card(`<b>${T('Kartu latihan','Workout cards')}</b><br><small>${sets(l)?T('Sudah ada set tercentang, jadwal tidak bisa diganti.','Sets already ticked, the session is locked.'):T('Geser, lalu ketuk kartu untuk memakainya di hari ini.','Swipe and tap a card to use it on this day.')}</small><div class="kcards">${h}</div>`);return d}
 
 const css=document.createElement('style');
-css.textContent=`:root:root{--bg:#fff6f1;--card:#fff;--fg:#4a3347;--mut:#866f82;--head:#7a4a78;--hfg:#fff8fc;--acc:#e8577a;--soft:#fde6ee;--body:#e3cfdd}
-@media(prefers-color-scheme:dark){:root:root:not([data-theme="light"]){--bg:#1e1722;--card:#2b2131;--fg:#f7ecf5;--mut:#b7a3b5;--head:#47294a;--hfg:#fff1f9;--acc:#ff7d9b;--soft:#3c2c42;--body:#5b4760}}
-:root:root[data-theme="dark"]{--bg:#1e1722;--card:#2b2131;--fg:#f7ecf5;--mut:#b7a3b5;--head:#47294a;--hfg:#fff1f9;--acc:#ff7d9b;--soft:#3c2c42;--body:#5b4760}
+css.textContent=`:root:root{--bg:#f6f3ec;--card:#fff;--fg:#1f2d33;--mut:#617279;--head:#1f4650;--hfg:#f4fbfa;--acc:#e06a3b;--soft:#e6ebe6;--body:#c5d3d2}
+@media(prefers-color-scheme:dark){:root:root:not([data-theme="light"]){--bg:#10181b;--card:#1a2529;--fg:#e8f0f0;--mut:#98abb0;--head:#17353d;--hfg:#f0fbfa;--acc:#ff8a57;--soft:#26363b;--body:#43585e}}
+:root:root[data-theme="dark"]{--bg:#10181b;--card:#1a2529;--fg:#e8f0f0;--mut:#98abb0;--head:#17353d;--hfg:#f0fbfa;--acc:#ff8a57;--soft:#26363b;--body:#43585e}
 body,button,input,select,textarea{font-family:ui-rounded,"SF Pro Rounded",Nunito,-apple-system,system-ui,sans-serif}
 .c,.herocard{border-radius:26px}button{border-radius:999px}header{border-radius:0 0 34px 34px}nav{border-radius:30px}
 button:active{transform:scale(.95)}
@@ -59,8 +59,8 @@ button:active{transform:scale(.95)}
 .kyear{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);grid-template-columns:repeat(13,1fr);gap:4px;margin-top:12px}
 .kyear i{aspect-ratio:1;border-radius:5px;background:var(--soft)}.kyear i.a1{background:var(--acc);opacity:.55}.kyear i.a2{background:var(--acc)}.kyear i.out{visibility:hidden}
 .kcards{display:flex;gap:10px;overflow-x:auto;padding:10px 2px 4px}
-.kcards .kcard{flex:0 0 150px;display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:24px;padding:12px 8px;color:#4a3347;text-align:center;border:3px solid transparent}
-.kcards .kcard.on{border-color:var(--acc)}.kcards .kcard small{color:#5d4658}`;
+.kcards .kcard{flex:0 0 150px;display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:24px;padding:12px 8px;color:#1f2d33;text-align:center;border:3px solid transparent}
+.kcards .kcard.on{border-color:var(--acc)}.kcards .kcard small{color:#3f5258}`;
 document.head.appendChild(css);
 
 const base=render;
