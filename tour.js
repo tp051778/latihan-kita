@@ -17,6 +17,12 @@ const RELEASES=[{v:1,steps:[
   en:['5. Meals','Log food by meal time through search, manual entry or a photo. Photo numbers are estimates, so check them before saving.']},
  {at:'[data-tab="sum"]',id:['6. Summary','Grafik kehadiran, beban, makan, dan hasil InBody. Pakai tombol filter di atas untuk memilih data, rentang waktu, dan orangnya.'],
   en:['6. Summary','Charts for attendance, lifting, meals and InBody results. Use the filters at the top to pick the data, time range and person.']}
+]},
+{v:2,steps:[
+ {at:'.hero',id:['Kenalan sama maskot kalian 🐻🐰','Kenneth si beruang, Audy si kelinci. Bagian oranye menunjukkan otot yang dilatih. Di bawah halaman ini ada kartu latihan yang bisa dipilih.'],
+  en:['Meet your mascots 🐻🐰','Kenneth is the bear, Audy is the bunny. Orange shows the muscles trained. Workout cards are at the bottom of this page.']},
+ {at:'[data-tab="sum"]',id:['Ada yang baru di Summary','Segi enam otot, kalender bermaskot, dan kotak aktivitas setahun.'],
+  en:['New in Summary','A muscle hexagon, a mascot calendar and a year activity grid.']}
 ]}];
 const LATEST=Math.max(...RELEASES.map(r=>r.v));
 const get=()=>{try{return +localStorage.getItem('lktour')||0}catch(e){return LATEST}};
