@@ -198,7 +198,7 @@ function translate(root){if(lang!=='en'||!root||!root.ownerDocument)return;const
 function clean(d){if(!d||typeof d!=='object'||!/^\d{4}-\d\d-\d\d$/.test(d.date))return null;
  const id=x=>typeof x==='string'&&/^(c_[a-z0-9]{1,20}|[a-z_]{1,20})$/.test(x)&&!(x in {}),obj=o=>o&&typeof o==='object'?Object.entries(o).filter(([k])=>id(k)):[];
  const str=(x,n)=>String(x??'').slice(0,n),num=x=>Math.max(0,Math.min(100000,+x||0)),numtxt=x=>str(x,8).replace(/[^0-9.]/g,''),safe=x=>str(x,60).replace(/[<>"'`&]/g,'');
- const o={who:d.who===1?1:0,date:d.date,ex:{},swap:{}};if(d.done)o.done=true;if([1,2,3,4,5].includes(d.mood))o.mood=d.mood;if(['wfo','wfh','off'].includes(d.day))o.day=d.day;if([0,1,2,3,4,5,6].includes(d.plan))o.plan=d.plan;if(d.more&&typeof d.more==='object')o.more={walk:!!d.more.walk,set:!!d.more.set,cls:!!d.more.cls};
+ const o={who:d.who===1?1:0,date:d.date,ex:{},swap:{}};if(typeof d.pic==='string'&&d.pic.length<60000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/]+={0,2}$/.test(d.pic))o.pic=d.pic;if(d.done)o.done=true;if([1,2,3,4,5].includes(d.mood))o.mood=d.mood;if(['wfo','wfh','off'].includes(d.day))o.day=d.day;if([0,1,2,3,4,5,6].includes(d.plan))o.plan=d.plan;if(d.more&&typeof d.more==='object')o.more={walk:!!d.more.walk,set:!!d.more.set,cls:!!d.more.cls};
  for(const[k,v]of obj(d.ex))if(Array.isArray(v))o.ex[k]=v.slice(0,10).map(s=>({kg:numtxt(s?.kg),reps:numtxt(s?.reps),ok:!!s?.ok}));
  for(const[k,v]of obj(d.swap))o.swap[k]=!!v;
  for(const[k,v]of obj(d.sets))(o.sets=o.sets||{})[k]=Math.max(1,Math.min(10,Math.round(+v)||1));
