@@ -10,6 +10,7 @@ function view(){const l=logs[key(today)]||{},c=l.clock,p=planFor(today),items=li
  else if(!c.out)h+=`<button class="h-check on" data-h="out"><b>Check out</b><small>${T('Masuk','In since')} ${hm(c.in)}</small></button>`;
  else h+=`<div class="h-check done"><b>✓ ${T('Selesai','Done')}</b><small>${hm(c.in)} – ${hm(c.out)} · ${mins(c)} ${T('menit','min')}</small></div>`;
  if(clockmsg)h+=`<p class="mut" role="status">${esc(clockmsg)}</p>`;
+ h+=gallery();
  h+=l.mood?`<button class="h-w h-moodset" data-h="remood"><span>${MOODS[l.mood-1][0]}</span><div><b>${MOODS[l.mood-1][1]}</b><small>${MOODS[l.mood-1][2]}</small></div></button>`
   :`<div class="h-w"><b>${T('Gimana kondisimu?','How do you feel?')}</b><div class="h-moods">${MOODS.map((x,i)=>`<button data-mood="${i+1}"><span>${x[0]}</span><small>${x[1]}</small></button>`).join('')}</div></div>`;
  h+=`<button class="h-w h-today" data-h="today"><div><small>${T('Latihan hari ini','Today’s workout')}</small><b>${p?esc(p[0]):T('Istirahat','Rest')}</b><small>${p?items.length+T(' gerakan · lihat ›',' exercises · view ›'):T('Nikmati liburnya','Enjoy the day off')}</small></div>${kara.mascot(who,parts.length>3?parts.filter(x=>x==='leg'||x==='chest'||x==='arm'):parts,104)}</button>`;
@@ -60,8 +61,21 @@ function prefCard(){const d=document.createElement('div');const row=(n,label,uni
  d.querySelector('#h-name').onchange=e=>{if(ready)setPref('name',e.target.value.replace(/[<>"'`&]/g,'').trim().slice(0,14))};
  d.querySelector('[data-reset]').onclick=()=>{if(ready&&confirm(T('Kembalikan angka bawaan?','Reset to default values?')))setPref(null)};
  return d}
+/* selfie saat check in; foto disimpan 30 hari supaya memori HP tidak penuh */
+const KEEP=30;let pruned=false;
+function prune(){if(pruned||!ready)return;pruned=true;const limit=add(today,-KEEP);Object.entries(logs).forEach(([k,l])=>{if(l.pic&&l.date<limit){delete l.pic;save(k)}})}
+async function shrink(file){const img=await createImageBitmap(file),s=Math.min(1,320/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);let q=.65,out=c.toDataURL('image/jpeg',q);while(out.length>40000&&q>.25){q-=.1;out=c.toDataURL('image/jpeg',q)}return out}
+function selfie(){if(!ready||document.getElementById('selfie'))return;if(!gyms().length)return go('set');
+ const w=who,o=document.createElement('div');o.id='selfie';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
+ o.innerHTML=`${kara.mascot(w,[],150)}<b>${T('Selfie dulu dong','Selfie time')}, ${esc(NM[w])}! 📸</b><p role="status">${T('Buktikan kamu sudah di gym','Show you made it to the gym')}</p><button class="big">📷<span>${T('Ambil selfie','Take a selfie')}</span></button><input type="file" accept="image/*" capture="user" hidden><button class="skip">${T('lewati','skip')}</button><button class="x" aria-label="${T('Batal','Cancel')}">✕</button>`;
+ document.body.append(o);const input=o.querySelector('input');
+ const run=async pic=>{o.remove();who=w;sel=today;await clockIn();const l=logs[key(today,w)];if(l&&l.clock&&l.clock.in){if(pic){l.pic=pic;save(key(today,w))}go('today')}};
+ o.querySelector('.big').onclick=()=>input.click();o.querySelector('.skip').onclick=()=>run();o.querySelector('.x').onclick=()=>o.remove();
+ input.onchange=async()=>{const f=input.files[0];if(!f)return;try{run(await shrink(f))}catch(e){o.querySelector('p').textContent=T('Foto gagal dibaca, coba lagi.','Could not read the photo, try again.');input.value=''}}}
+function gallery(){const rows=[];for(let i=0;i<7;i++){const d=add(today,-i);[0,1].forEach(w=>{const l=logs[key(d,w)];if(l&&l.pic)rows.push(`<figure><img src="${l.pic}" alt="Selfie ${esc(NM[w])}"><figcaption>${esc(NM[w])} · ${DN[dt(d).getDay()]}</figcaption></figure>`)})}
+ return rows.length?`<div class="h-w"><b>📸 ${T('Selfie di gym','Gym selfies')}</b><small>${T('7 hari terakhir. Foto dihapus otomatis setelah 30 hari.','Last 7 days. Photos are deleted after 30 days.')}</small><div class="h-pics">${rows.join('')}</div></div>`:''}
 async function act(a){
- if(a==='in'){if(!gyms().length)return go('set');await clockIn();if(((logs[key(today)]||{}).clock||{}).in)go('today');return}
+ if(a==='in')return selfie();
  if(a==='out'){if(confirm(T('Selesai latihan dan check out?','Finish and check out?'))){sel=today;finish()}return}
  if(a==='remood'){if(!ready)return;const k=key(today);delete logs[k].mood;save(k);render();return}
  if(a==='body'){sSec='badan';sWho=who;return go('sum')}
@@ -85,11 +99,14 @@ button.h-today{display:flex;justify-content:space-between;align-items:center;gap
 .h-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}.h-pick button{display:flex;flex-direction:column;align-items:center;padding:10px 0;border-radius:22px;border:3px solid transparent}.h-pick button.on{border-color:var(--acc);background:var(--soft);color:var(--fg)}.h-pick small{color:var(--fg)}
 .h-bands{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}.h-bands button{width:44px;height:44px;padding:0;border:4px solid var(--card)}.h-bands button.on{outline:3px solid var(--fg)}
 .h-rest{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.h-rest button{min-height:48px;font-size:17px}
+#selfie{position:fixed;inset:0;z-index:90;background:var(--bg);color:var(--fg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center}#selfie>b{font-size:28px}#selfie .big{width:100%;max-width:360px;min-height:190px;border-radius:40px;background:var(--acc);color:#fff;font-size:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;margin-top:10px}#selfie .big span{font-size:30px;font-weight:800}
+#selfie .skip{background:none;border:0;color:var(--mut);opacity:.55;font-size:12px;text-decoration:underline;margin-top:34px;padding:8px}#selfie .x{position:absolute;top:calc(env(safe-area-inset-top) + 16px);right:16px;width:44px;height:44px;padding:0}
+.h-pics{display:flex;gap:10px;overflow-x:auto;margin-top:10px}.h-pics figure{margin:0;flex:0 0 130px;text-align:center;font-size:12px}.h-pics img{width:130px;height:160px;object-fit:cover;border-radius:20px}
 .h-title{margin:26px 4px 12px;font-size:24px}.h-li{display:flex;justify-content:space-between;gap:10px;margin-top:8px}.h-li b{font-size:16px;white-space:nowrap}.h-grid div.h-w{min-height:96px}
 .h-dots{display:flex;gap:5px}.h-dots i{width:12px;height:12px;border-radius:50%;background:#1f2d3326}.h-dots i.d{background:#228a74}`;
 document.head.appendChild(css);
 const base=render;
-render=function(){applyPrefs();base();
+render=function(){applyPrefs();prune();base();
  const gear=head.querySelector('[data-gear]');if(gear)gear.remove();
  const nav=$('nav');
  nav.innerHTML=[['home','🏠',T('Beranda','Home')],['today','🏋️',T('Latihan','Workout')],['meal','🍽️',T('Makan','Meals')],['set','⚙️',T('Pengaturan','Settings')]].map(([k,i,t])=>`<button data-tab="${k}" class="${tab===k?'on':''}"><i aria-hidden="true">${i}</i>${t}</button>`).join('');
@@ -97,6 +114,7 @@ render=function(){applyPrefs();base();
  if(tab==='today'){main.querySelectorAll('.herocard').forEach(e=>e.remove());const pre=main.querySelector('#pre');if(pre)pre.closest('.c').remove()}
  if(tab==='set'){const c=prefCard();c.append(restCard());main.prepend(c)}
  if(tab==='today'){const fix=pref(who).rest;if(fix)main.querySelectorAll('[data-rest]').forEach(e=>{if(+e.dataset.rest)e.dataset.rest=fix});const first=main.querySelector('[data-rest]');if(first){const c=first.closest('.c');if(c)c.before(restCard())}}
+ const cin=main.querySelector('#cin');if(cin)cin.onclick=()=>selfie();
  if(tab!=='home')return;
  const h1=head.querySelector('h1');if(h1)h1.outerHTML=`<div class="h-now"><div class="h-hi">${hello()}, ${esc(NM[who])} 👋</div><div class="t" id="know">${clockText()}</div><div>${new Date().toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div></div>`;
  main.innerHTML=view();wireHome();extras();
