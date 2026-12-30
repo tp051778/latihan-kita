@@ -64,6 +64,7 @@ button:active{transform:scale(.95)}
 .kcards .kcard.on{border-color:var(--acc)}.kcards .kcard small{color:#3f5258}`;
 document.head.appendChild(css);
 
+window.kara={mascot,groups};
 const base=render;
 render=function(){base();
  if(tab==='today'){const hero=head.querySelector('.hero'),it=list(sel);
