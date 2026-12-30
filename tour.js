@@ -3,8 +3,8 @@
 const RELEASES=[{v:1,steps:[
  {id:['Selamat datang di KaRa Fit','Ada tampilan baru: 4 menu di bawah, duel XP, dan halaman Summary. Ini panduan singkatnya. Bisa dilewati, dan bisa dibuka lagi dari ⚙️.'],
   en:['Welcome to KaRa Fit','A new look: 4 menus at the bottom, an XP duel and a Summary page. Here is a short guide. You can skip it and reopen it from ⚙️.']},
- {at:'[data-gear]',id:['1. Simpan lokasi gym','Lakukan sekali saja saat sedang di gym: ketuk ⚙️, lalu "Simpan lokasi saya sekarang", dan izinkan lokasi. Tanpa ini, check in belum bisa dipakai.'],
-  en:['1. Save the gym location','Do this once while at the gym: tap ⚙️, then "Save my current location", and allow location. Check in needs it.']},
+ {at:'[data-tab="set"]',id:['1. Simpan lokasi gym','Lakukan sekali saja saat sedang di gym: ketuk Pengaturan, lalu "Simpan lokasi saya sekarang", dan izinkan lokasi. Tanpa ini, check in belum bisa dipakai.'],
+  en:['1. Save the gym location','Do this once while at the gym: tap Settings, then "Save my current location", and allow location. Check in needs it.']},
  {at:'.h-check',id:['2. Check in dan check out','Tekan Check in saat mulai, Check out saat selesai. Setelah check in kamu ditanya apakah hari ini sama PT. Kalau ya, ketik latihan dari PT, satu baris per gerakan (contoh: leg press 3x10 80kg), tekan Baca latihan, cek, lalu simpan. Hari tanpa clock in dihitung rest.'],
   en:['2. Check in and out','Tap Check in when you start and Check out when you finish. After checking in you are asked whether a PT is with you. If so, type what the PT did, one exercise per line (e.g. leg press 3x10 80kg), tap Read workout, check, then save. A day without clock in counts as rest.']},
  {at:'.h-today',id:['Saran jadwal pintar','App melihat riwayat latihanmu, lalu menyarankan sesi yang ototnya paling sudah pulih. Kalau kamu bolong atau habis PT, urutannya menyesuaikan sendiri. Jadwal asli tetap bisa dipakai lewat satu ketukan.'],
@@ -15,18 +15,18 @@ const RELEASES=[{v:1,steps:[
   en:['4. Arena','The weekly Kenneth vs Audy duel, the train-together quest and badges. The duel restarts every Monday.']},
  {at:'[data-tab="meal"]',id:['5. Makan','Catat makanan per waktu makan, lewat pencarian, isi manual, atau foto. Angka dari foto adalah perkiraan, jadi cek dulu sebelum disimpan.'],
   en:['5. Meals','Log food by meal time through search, manual entry or a photo. Photo numbers are estimates, so check them before saving.']},
- {at:'[data-tab="sum"]',id:['6. Summary','Grafik kehadiran, beban, makan, dan hasil InBody. Pakai tombol filter di atas untuk memilih data, rentang waktu, dan orangnya.'],
-  en:['6. Summary','Charts for attendance, lifting, meals and InBody results. Use the filters at the top to pick the data, time range and person.']}
+ {at:'.h-more',id:['6. Ringkasan','Grafik kehadiran, beban, makan, dan hasil InBody. Scroll Beranda untuk 7 hari terakhir, atau ketuk ini lalu pakai filter untuk memilih data, rentang waktu, dan orangnya.'],
+  en:['6. Ringkasan','Charts for attendance, lifting, meals and InBody results. Scroll Home for the last 7 days, or tap this and use the filters to pick the data, time range and person.']}
 ]},
 {v:2,steps:[
  {at:'.h-today',id:['Kenalan sama maskot kalian 🐻🐰','Kenneth si beruang, Audy si kelinci. Bagian oranye menunjukkan otot yang dilatih. Di bawah halaman ini ada kartu latihan yang bisa dipilih.'],
   en:['Meet your mascots 🐻🐰','Kenneth is the bear, Audy is the bunny. Orange shows the muscles trained. Workout cards are at the bottom of this page.']},
- {at:'[data-tab="sum"]',id:['Ada yang baru di Summary','Segi enam otot, kalender bermaskot, dan kotak aktivitas setahun.'],
-  en:['New in Summary','A muscle hexagon, a mascot calendar and a year activity grid.']}
+ {at:'.h-more',id:['Ada yang baru di ringkasan','Segi enam otot, kalender bermaskot, dan kotak aktivitas setahun.'],
+  en:['New in your summary','A muscle hexagon, a mascot calendar and a year activity grid.']}
 ]},
 {v:3,steps:[
- {at:'.h-check',id:['Beranda baru','Halaman depan sekarang ringkasan: jam, tombol Check in besar, kondisimu, latihan hari ini, dan kotak ringkasan. Ketuk kotak untuk membuka detailnya.'],
-  en:['New home page','The front page is now a summary: time, a big Check in button, how you feel, today’s workout and summary tiles. Tap a tile for details.']}
+ {at:'.h-check',id:['Beranda baru','Halaman depan sekarang ringkasan: jam, tombol Check in besar, kondisimu, latihan hari ini, dan kotak ringkasan. Scroll ke bawah untuk grafik seminggu. Target dan menit treadmill bisa kalian ubah sendiri di Pengaturan.'],
+  en:['New home page','The front page is now a summary: time, a big Check in button, how you feel, today’s workout and summary tiles. Scroll down for the weekly charts. Targets and treadmill minutes can be changed in Settings.']}
 ]}];
 const LATEST=Math.max(...RELEASES.map(r=>r.v));
 const get=()=>{try{return +localStorage.getItem('lktour')||0}catch(e){return LATEST}};
