@@ -17,7 +17,7 @@ const planFor=(s,w=who)=>s==='2027-07-17'?null:PLAN[w][planDay(s,w)]||null;
 const more=(s=sel)=>(logs[key(s)]||{}).more||{};
 function list(s){const p=planFor(s);if(!p)return(((logs[key(s)]||{}).extra)||[]).filter(id=>E[id]).map(id=>({id,base:id,extra:true}));const w=week(s),sv=(logs[key(s)]||{}).swap||{};
  const ids=p[1].split(' ').map(id=>{const sw=SWAP[id];if(!sw)return{id,base:id};const useBar=sv[id]??(!who&&w>=sw[1]);return{id:useBar?sw[0]:id,base:id}});
- const wed=planDay(s)===3,kc=w>=25?[30,60]:w>=13?[25,40]:[15,30];ids.push({id:'walk',base:'walk',min:(who?(wed?20:12):kc[wed?1:0])+(more(s).walk?15:0)});
+ const wed=planDay(s)===3,kc=w>=25?[30,60]:w>=13?[25,40]:[10,30];ids.push({id:'walk',base:'walk',min:(who?(wed?20:10):kc[wed?1:0])+(more(s).walk?15:0)});
  if(w>=13&&w<=24&&ids[0].id!=='walk'&&E[ids[0].id].kg)ids[0].reps=8;if(w>=37&&w<=48)ids.forEach(x=>{if(x.id!=='walk'&&E[x.id].kg)x.reps=12});const L_=logs[key(s)]||{};return extend(ids,L_)}
 function extend(ids,l){const r=l.rep||{},out=ids.map(x=>r[x.base]&&E[r[x.base]]?{id:r[x.base],base:x.base,replaced:true}:x);
  const walk=out.pop();(l.extra||[]).forEach(id=>{if(E[id]&&!out.some(x=>x.id===id))out.push({id,base:id,extra:true})});if(walk)out.push(walk);return out}
