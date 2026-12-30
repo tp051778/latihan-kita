@@ -214,6 +214,7 @@ function clean(d){if(!d||typeof d!=='object'||!/^\d{4}-\d\d-\d\d$/.test(d.date))
  if(d.body&&typeof d.body==='object'){const b={};for(const q of['w','smm','bfm','pbf','vis','bmr','score'])if(+d.body[q]>0)b[q]=num(d.body[q]);if(Object.keys(b).length)o.body=b}
  if(d.date==='1970-01-02'&&Array.isArray(d.gyms))o.gyms=d.gyms.slice(0,5).filter(g=>g&&Math.abs(+g.lat)<=90&&Math.abs(+g.lng)<=180).map(g=>({lat:+g.lat,lng:+g.lng}));
  if(d.water)o.water=Math.max(0,Math.min(30,Math.round(+d.water)||0));
+ if(d.date==='1970-01-03'&&Array.isArray(d.pref))o.pref=[0,1].map(i=>{const q={},x=d.pref[i]||{};for(const[n,lo,hi]of[['walk',5,90],['wed',5,90],['k',1200,4000],['p',40,250],['w',4,20],['rest',30,300]]){const v=Math.round(+x[n]);if(v>=lo&&v<=hi)q[n]=v}const nm=safe(x.name).slice(0,14).trim();if(nm)q.name=nm;if(['bear','bunny','cat'].includes(x.ch))q.ch=x.ch;if([0,1,2,3,4,5].includes(x.band))q.band=x.band;return q});
  if(d.date==='1970-01-01'&&typeof d.ai==='string')o.ai=d.ai.replace(/[^A-Za-z0-9._-]/g,'').slice(0,200);
  return o}
 const cleanAll=a=>{const r={};for(const[k,v]of Object.entries(a||{})){const c=/^[ak]_\d{4}-\d\d-\d\d$/.test(k)&&clean(v);if(c)r[k]=c}return r};
