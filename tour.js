@@ -19,6 +19,10 @@ const RELEASES=[{v:4,steps:[
 ]},{v:6,steps:[
  S('today','#cek',['Cek kesiapan 30 detik','Empat pertanyaan sebelum latihan. Hasilnya: lanjut, kurangi 1 set, atau istirahat.'],['30 second readiness check','Four questions before training: go, ease off, or rest.']),
  S('today','#plan',['Selesai sesuai rencana','Sekali ketuk, semua set tercatat dengan beban dan rep saran. Bisa dibatalkan.'],['Done as planned','One tap logs every set with the suggested weight and reps. You can undo it.'])
+]},{v:7,steps:[
+ S('home','nav [data-tab="today"]',['Menu baru','Tombol besar di tengah membuka latihan hari ini.'],['New menu','The big middle button opens today’s workout.']),
+ S('today','#nav [data-tab="today"]',['Catat latihan','Durasi, volume, dan set ada di atas. Kolom "Lalu" berisi angka sesi sebelumnya. Ketuk nama gerakan untuk riwayatnya.'],['Logging','Time, volume and sets stay on top. "Last" shows your previous session. Tap an exercise name for its history.']),
+ S('prog','.big',['Progres','Grafik, peta otot, gerakan tersering, dan laporan bulanan.'],['Progress','Charts, muscle map, top exercises and monthly report.'])
 ]}];
 const LATEST=Math.max(...RELEASES.map(r=>r.v));
 const get=()=>{try{return +localStorage.getItem('lktour')||0}catch(e){return LATEST}};
