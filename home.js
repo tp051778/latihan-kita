@@ -81,7 +81,7 @@ async function arsipkan(){const l=belumArsip().slice(0,30);if(!l.length)return;c
  try{if(navigator.canShare&&navigator.canShare({files}))await navigator.share({files});
   else files.forEach(f=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)});
   tandai(l);render()}catch(e){if(e.name!=='AbortError')alert(T('Belum berhasil, coba lagi.','That did not work, try again.'))}}
-function arsip(){const n=belumArsip().length;return n?`<div class="h-w"><small>${T(`Selfie dihapus dari app sesudah 30 hari. ${n} belum disimpan.`,`Selfies are deleted after 30 days. ${n} not saved yet.`)}</small><button id="arsipsf">${T('Simpan ke OneDrive','Save to OneDrive')}</button></div>`:''}
+function arsip(){const n=belumArsip().length;return n?`<div class="h-w"><small>${T(`Selfie dihapus dari app sesudah 30 hari. ${n} belum disimpan.`,`Selfies are deleted after 30 days. ${n} not saved yet.`)}</small><button id="arsipsf" style="display:block;margin-top:10px">${T('Simpan ke OneDrive','Save to OneDrive')}</button></div>`:''}
 function gallery(){const rows=[];for(let i=0;i<7;i++){const d=add(today,-i);[0,1].forEach(w=>{const l=logs[key(d,w)];if(l&&l.pic)rows.push(`<figure><img src="${l.pic}" alt="Selfie ${esc(NM[w])}"><figcaption>${esc(NM[w])} · ${DN[dt(d).getDay()]}</figcaption></figure>`)})}
  return rows.length?`<div class="h-w"><b>📸 ${T('Selfie di gym','Gym selfies')}</b><small>${T('7 hari terakhir. Foto dihapus otomatis setelah 30 hari.','Last 7 days. Photos are deleted after 30 days.')}</small><div class="h-pics">${rows.join('')}</div></div>`:''}
 async function act(a){
