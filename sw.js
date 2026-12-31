@@ -1,5 +1,5 @@
 // network first, cached copy when there is no signal
-const C='lk-v22';
+const C='lk-v23';
 // berkas model besar dan tidak berubah: simpan terpisah, ambil dari simpanan dulu
 const MODEL='lk-model-mp150';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./tour.js','./coach.js','./mascot.js','./home.js','./ui.js','./jaga.js','./angkat.js','./rep.js'])).then(()=>self.skipWaiting()))});
