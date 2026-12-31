@@ -2,7 +2,7 @@
 (()=>{
 const T=(a,b)=>lang==='en'?b:a;
 const TULIS=['#cin','#cout','#cundo','[data-h="in"]','[data-h="out"]','[data-pt]','#ptnote','#ptread','#ptsave','[data-prm]','[data-geo]','[data-qopen]','[data-mood]',
- '[data-ok]','[data-swap]','[data-sets]','[data-del]','[data-change]','[data-undo]','[data-hide]','[data-unhide]','[data-c]','[data-card]','#picker','#fin','#wend','[data-rt]',
+ '[data-rep]','[data-ok]','[data-swap]','[data-sets]','[data-del]','[data-change]','[data-undo]','[data-hide]','[data-unhide]','[data-c]','[data-card]','#picker','#fin','#wend','[data-rt]',
  '[data-water]','[data-copy]','[data-addto]','[data-mdel]','[data-menu]','#addbox','#addb','[data-bdel]',
  '[data-step]','[data-ch]','[data-band]','[data-reset]','.h-rest','[data-rreset]'].map(s=>'body.lihat main '+s).join(',');
 const css=document.createElement('style');css.textContent=TULIS+`{display:none!important}

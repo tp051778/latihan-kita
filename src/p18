@@ -31,4 +31,4 @@ if(typeof navigator!=='undefined'&&navigator.serviceWorker&&!window.claude)navig
   for(const k in timers)if(logs[k]&&next[k])next[k]=logs[k];logs=next;
   if(!q.metadata?.fromCache){const first=!ready;ready=true;status='Data tersinkron';if(first||!main.contains(document.activeElement)||document.activeElement.tagName!=='INPUT')render()}},
   ()=>{status='Data tidak bisa dibaca. Muat ulang halaman.';render()})})();
-</script><script src="coach.js"></script><script src="mascot.js"></script><script src="home.js"></script><script src="ui.js"></script><script src="tour.js"></script><script src="angkat.js"></script><script src="jaga.js"></script></body></html>
+</script><script src="coach.js"></script><script src="mascot.js"></script><script src="home.js"></script><script src="ui.js"></script><script src="tour.js"></script><script src="angkat.js"></script><script src="rep.js"></script><script src="jaga.js"></script></body></html>

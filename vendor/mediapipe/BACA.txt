@@ -1,0 +1,4 @@
+MediaPipe Tasks Vision 1.5.0 (Apache-2.0), dari npm @mediapipe/tasks-vision.
+Model: pose_landmarker_lite float16/1 dari storage.googleapis.com/mediapipe-models.
+Dipakai rep.js. Telemetri bawaan ke Google diblokir oleh CSP connect-src di src/p01; jangan dilonggarkan.
+Kalau versinya diganti, naikkan juga nama cache MODEL di sw.js.
