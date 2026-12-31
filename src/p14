@@ -2,10 +2,13 @@ function wireEx(){
  main.querySelectorAll('[data-sets]').forEach(b=>b.onclick=()=>{if(!ready)return;const n=Math.max(1,Math.min(10,+b.dataset.n)),id=b.dataset.sets,l=log();(l.sets=l.sets||{})[id]=n;if(l.ex[id])l.ex[id]=l.ex[id].slice(0,n);save(key());render()});
  main.querySelectorAll('[data-note]').forEach(i=>{i.disabled=!ready;i.oninput=()=>{const l=log();(l.note=l.note||{})[i.dataset.note]=i.value;save(key())}});
  main.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(!ready)return;const l=log();l.extra=(l.extra||[]).filter(i=>i!==b.dataset.del);delete l.ex[b.dataset.del];save(key());render()});
+ main.querySelectorAll('[data-hide]').forEach(b=>b.onclick=()=>{if(!ready)return;const l=log(),id=b.dataset.ex,done=(l.ex[id]||[]).some(x=>x&&x.ok);if(done&&!confirm('Set yang sudah dicentang ikut terhapus. Lanjut?'))return;l.hide=[...new Set([...(l.hide||[]),b.dataset.hide])];delete l.ex[id];save(key());render()});
+ main.querySelectorAll('[data-unhide]').forEach(b=>b.onclick=()=>{if(!ready)return;const l=log();l.hide=(l.hide||[]).filter(i=>i!==b.dataset.unhide);save(key());render()});
  main.querySelectorAll('[data-change]').forEach(b=>b.onclick=()=>{changing=b.dataset.change;render();$('picker').scrollIntoView()});
  main.querySelectorAll('[data-undo]').forEach(b=>b.onclick=()=>{if(!ready)return;const l=log();delete l.rep[b.dataset.undo];save(key());render()});
- if($('addex'))$('addex').onclick=()=>{if(!ready)return;const name=$('newex').value.trim().slice(0,60);let id=$('addsel').value;if(!name&&!id)return;const l=log();
+ if($('addex'))$('addex').onclick=()=>{if(!ready)return;const name=$('newex').value.replace(/[<>"'`&]/g,'').trim().slice(0,60);let id=$('addsel').value;if(!name&&!id)return;const l=log();
   if(name){id='c_'+Date.now().toString(36);(l.custom=l.custom||{})[id]=name;loadCustom()}
+  const back=(l.hide||[]).filter(h=>h===id||(l.rep||{})[h]===id);if(back.length&&!changing){l.hide=l.hide.filter(h=>!back.includes(h));pmsg='';save(key());render();return}
   if(list(sel).some(x=>x.id===id)){pmsg='Gerakan itu sudah ada hari ini.';render();return}pmsg='';
   if(changing){(l.rep=l.rep||{})[changing]=id;changing=null}else if(!(l.extra=l.extra||[]).includes(id))l.extra.push(id);save(key());render()}}
 function prog(){const mine=Object.values(logs).filter(l=>l.who===who);const ids=[...new Set(mine.flatMap(l=>Object.keys(l.ex||{}).filter(id=>E[id]&&E[id].kg&&l.ex[id].some(x=>x&&x.ok))))];
