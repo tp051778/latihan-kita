@@ -16,6 +16,9 @@ const RELEASES=[{v:4,steps:[
  S('home','.h-check',['Siap latihan! 💪','Itu saja. Selamat latihan berdua.'],['Ready to train! 💪','That is all. Enjoy training together.'])
 ]},{v:5,steps:[
  S('today','#picker',['Atur gerakan sendiri','Tambah gerakan di sini. Untuk menghapus satu gerakan, buka "Cara & atur" di kartunya lalu ketuk Hapus. Bisa dikembalikan.'],['Your own exercises','Add exercises here. To remove one, open its card options and tap delete. You can restore it.'])
+]},{v:6,steps:[
+ S('today','#cek',['Cek kesiapan 30 detik','Empat pertanyaan sebelum latihan. Hasilnya: lanjut, kurangi 1 set, atau istirahat.'],['30 second readiness check','Four questions before training: go, ease off, or rest.']),
+ S('today','#plan',['Selesai sesuai rencana','Sekali ketuk, semua set tercatat dengan beban dan rep saran. Bisa dibatalkan.'],['Done as planned','One tap logs every set with the suggested weight and reps. You can undo it.'])
 ]}];
 const LATEST=Math.max(...RELEASES.map(r=>r.v));
 const get=()=>{try{return +localStorage.getItem('lktour')||0}catch(e){return LATEST}};
