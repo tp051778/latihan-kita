@@ -20,7 +20,7 @@ function list(s){const p=planFor(s);if(!p)return(((logs[key(s)]||{}).extra)||[])
  const wed=planDay(s)===3,kc=w>=25?[30,60]:w>=13?[25,40]:[10,30];ids.push({id:'walk',base:'walk',min:((((logs['k_1970-01-03']||{}).pref||[])[who]||{})[wed?'wed':'walk']??(who?(wed?20:10):kc[wed?1:0]))+(more(s).walk?15:0)});
  if(w>=13&&w<=24&&ids[0].id!=='walk'&&E[ids[0].id].kg)ids[0].reps=8;if(w>=37&&w<=48)ids.forEach(x=>{if(x.id!=='walk'&&E[x.id].kg)x.reps=12});const L_=logs[key(s)]||{};return extend(ids,L_)}
 function extend(ids,l){const r=l.rep||{},out=ids.map(x=>r[x.base]&&E[r[x.base]]?{id:r[x.base],base:x.base,replaced:true}:x);
- const walk=out.pop();(l.extra||[]).forEach(id=>{if(E[id]&&!out.some(x=>x.id===id))out.push({id,base:id,extra:true})});if(walk)out.push(walk);return out}
+ const walk=out.pop(),h=l.hide||[],left=out.filter(x=>!h.includes(x.base));(l.extra||[]).forEach(id=>{if(E[id]&&!left.some(x=>x.id===id))left.push({id,base:id,extra:true})});if(walk&&!h.includes('walk'))left.push(walk);return left}
 function history(id,before,w=who){return Object.values(logs).filter(l=>l.who===w&&l.date<before&&l.ex&&l.ex[id]&&l.ex[id].some(x=>x&&x.ok)).sort((a,b)=>b.date.localeCompare(a.date))}
 function suggest(id){const e=E[id];if(!e.kg)return{kg:'',why:''};const h=history(id,sel);if(!h.length)return e.kg[who]?{kg:e.kg[who],why:'saran awal'}:{kg:'',why:''};
  const need=(list(sel).find(x=>x.id===id)||{}).reps||e.r;const res=l=>{const t=l.ex[id].filter(x=>x&&x.ok),kg=Math.max(...t.map(x=>+x.kg||0));return{kg,hit:t.length>=e.s-(week(l.date)%12===0?1:0)&&t.every(x=>+x.reps>=need)}};
