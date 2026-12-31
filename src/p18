@@ -1,7 +1,7 @@
-  cfg={url,key,code};$('sm').textContent='Menyambung…';try{const have=new Set((await rpc('lk_get',{})).map(x=>x.id));localStorage.setItem('lkcfg',JSON.stringify(cfg));for(const k in logs)if(!have.has(k))dirty[k]=++rev;keep();await sync();$('sm').textContent=status}catch(e){cfg=null;$('sm').textContent='Gagal: '+e.message}};
+  cfg={url,key,code};sudahKlaim=false;$('sm').textContent='Menyambung…';try{const have=new Set((await rpc('lk_get',{})).map(x=>x.id));localStorage.setItem('lkcfg',JSON.stringify(cfg));for(const k in logs)if(!have.has(k))dirty[k]=++rev;keep();await sync();$('sm').textContent=status}catch(e){cfg=null;$('sm').textContent='Gagal: '+e.message}};
  if($('exp'))$('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({...logs,[KK]:undefined})],{type:'application/json'}));a.download='latihan-kita-'+today+'.json';a.click()};
  if($('imp'))$('imp').onclick=()=>$('file').click();
- if($('file'))$('file').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());const ok=d&&Object.entries(d).every(([k,v])=>/^[ak]_\d{4}-\d\d-\d\d$/.test(k)&&v&&v.ex);if(!ok)throw 0;const good=cleanAll(d);Object.assign(logs,good);for(const k in good)dirty[k]=Date.now();keep();sync();$('msg').textContent='Data dipulihkan.'}catch(x){$('msg').textContent='File tidak bisa dibaca sebagai cadangan.'}};
+ if($('file'))$('file').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());const ok=d&&Object.entries(d).every(([k,v])=>/^[ak]_\d{4}-\d\d-\d\d$/.test(k)&&v&&v.ex);if(!ok)throw 0;const good=cleanAll(d);for(const k in good)if(!bolehDok(k))delete good[k];Object.assign(logs,good);for(const k in good)dirty[k]=Date.now();keep();sync();$('msg').textContent='Data dipulihkan.'}catch(x){$('msg').textContent='File tidak bisa dibaca sebagai cadangan.'}};
  translate(head);translate(main);translate($('nav'));translate($('timer'));
  if($('pick'))$('pick').onchange=e=>{pick=e.target.value;render()};
  main.querySelectorAll('[data-swap]').forEach(b=>b.onclick=()=>{if(!ready)return;const l=log();l.swap=l.swap||{};l.swap[b.dataset.swap]=b.dataset.bar==='1';save(key());render()});
@@ -22,7 +22,7 @@ $('plus').onclick=()=>rest(Math.max(0,(end-Date.now())/1000)+15);$('stop').oncli
 if(document.addEventListener)document.addEventListener('visibilitychange',()=>{const n=iso(new Date());if(!document.hidden&&n!==today){if(sel===today){sel=n;draft=null}today=n;render()}});
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 if(!still)requestAnimationFrame(function a(ms){const u=(1-Math.cos(ms/3200*2*Math.PI))/2;for(const el of live){const r=el.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight)el.innerHTML=frame(el.dataset.fig,u)}requestAnimationFrame(a)});
-function local(){try{logs=cleanAll(JSON.parse(localStorage.getItem('lk')))}catch(e){}ready=true;status=cfg?'Menyinkronkan…':'Tersimpan di HP ini saja';render();if(cfg){sync();addEventListener('online',sync);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()})}}
+function local(){try{logs=cleanAll(JSON.parse(localStorage.getItem('lk')))}catch(e){}ready=dimuat=true;status=cfg?'Menyinkronkan…':'Tersimpan di HP ini saja';render();if(cfg){sync();addEventListener('online',sync);document.addEventListener('visibilitychange',()=>{if(!document.hidden){sudahKlaim=false;sync()}})}}
 render();
 if(typeof navigator!=='undefined'&&navigator.serviceWorker&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{});
 (async()=>{try{store=window.claude?await window.claude.use('db'):null}catch(e){store=null}
@@ -31,4 +31,4 @@ if(typeof navigator!=='undefined'&&navigator.serviceWorker&&!window.claude)navig
   for(const k in timers)if(logs[k]&&next[k])next[k]=logs[k];logs=next;
   if(!q.metadata?.fromCache){const first=!ready;ready=true;status='Data tersinkron';if(first||!main.contains(document.activeElement)||document.activeElement.tagName!=='INPUT')render()}},
   ()=>{status='Data tidak bisa dibaca. Muat ulang halaman.';render()})})();
-</script><script src="coach.js"></script><script src="mascot.js"></script><script src="home.js"></script><script src="ui.js"></script><script src="tour.js"></script></body></html>
+</script><script src="coach.js"></script><script src="mascot.js"></script><script src="home.js"></script><script src="ui.js"></script><script src="tour.js"></script><script src="jaga.js"></script></body></html>

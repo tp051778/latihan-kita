@@ -1,1 +1,14 @@
-async function rpc(fn,args){const r=await fetch(cfg.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:cfg.key,'Content-Type':'application/json'},body:JSON.stringify({p_code:cfg.code,...args})});if(!r.ok)throw new Error((await r.json().catch(()=>({}))).message||'HTTP '+r.status);const t=await r.text();return t?JSON.parse(t):null}
+async function rpc(fn,args){const r=await fetch(cfg.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:cfg.key,'Content-Type':'application/json'},body:JSON.stringify({p_code:cfg.code,...args})});if(!r.ok)throw Object.assign(new Error((await r.json().catch(()=>({}))).message||'HTTP '+r.status),{code:r.status});const t=await r.text();return t?JSON.parse(t):null}
+/* ---- tiap orang hanya mengubah catatannya sendiri ----
+   aku = orang yang login di KaraHomes (0 Ken, 1 Audy), null kalau dibuka tanpa KaraHomes.
+   jaga = jawaban server: milik = catatan siapa saja yang sudah dikunci ke pemiliknya. Server yang memutuskan, layar hanya mengikuti. */
+let aku=null,jaga=null,sudahKlaim=false;
+try{const a=localStorage.getItem('lkaku');if(a==='0'||a==='1')who=aku=+a;jaga=JSON.parse(localStorage.getItem('lkjaga'))}catch(e){}
+const milik=()=>jaga&&Array.isArray(jaga.milik)?jaga.milik:[];
+const kunciku=()=>{try{return aku===null?null:localStorage.getItem('lkkunci')||null}catch(e){return null}};
+const boleh=(w=who)=>aku===null?!milik().includes(w?'a':'k'):w===aku;
+/* dua dokumen dipakai berdua: key foto dan pengaturan (di pengaturan, server hanya menerima bagian milik pengirim) */
+const bolehDok=k=>k==='k_1970-01-01'||k==='k_1970-01-03'?aku!==null||!milik().length:boleh(k[0]==='a'?1:0);
+async function klaim(){if(sudahKlaim)return;const k=kunciku();
+ try{const j=await rpc('lk_klaim',{p_orang:k?(aku?'a':'k'):null,p_kunci:k});jaga=j&&Array.isArray(j.milik)?j:null}catch(e){if(e.code!==404)throw e;jaga=null}
+ sudahKlaim=true;try{localStorage.setItem('lkjaga',JSON.stringify(jaga))}catch(e){}}

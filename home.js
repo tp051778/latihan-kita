@@ -63,7 +63,7 @@ function prefCard(){const d=document.createElement('div');const row=(n,label,uni
  return d}
 /* selfie saat check in; foto disimpan 30 hari supaya memori HP tidak penuh */
 const KEEP=30;let pruned=false;
-function prune(){if(pruned||!ready)return;pruned=true;const limit=add(today,-KEEP);Object.entries(logs).forEach(([k,l])=>{if(l.pic&&l.date<limit){delete l.pic;save(k)}})}
+function prune(){if(pruned||!ready)return;pruned=true;const limit=add(today,-KEEP);Object.entries(logs).forEach(([k,l])=>{if(l.pic&&l.date<limit&&bolehDok(k)){delete l.pic;save(k)}})}
 async function shrink(file){const img=await createImageBitmap(file),s=Math.min(1,320/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);let q=.65,out=c.toDataURL('image/jpeg',q);while(out.length>40000&&q>.25){q-=.1;out=c.toDataURL('image/jpeg',q)}return out}
 function selfie(){if(!ready||document.getElementById('selfie'))return;
  const w=who,o=document.createElement('div');o.id='selfie';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');

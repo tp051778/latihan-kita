@@ -1,9 +1,17 @@
 function sync(){if(!cfg)return Promise.resolve();return syncing||(syncing=(async()=>{try{
- for(let pass=0;pass<3&&Object.keys(dirty).length;pass++)for(const k of Object.keys(dirty)){const v=dirty[k];if(logs[k])await rpc('lk_put',{p_id:k,p_data:logs[k]});if(dirty[k]===v)delete dirty[k];keep()}
- const rows=await rpc('lk_get',{});let changed=false;for(const x of rows)if(!dirty[x.id]&&JSON.stringify(logs[x.id])!==JSON.stringify(cleanAll({[x.id]:x.data})[x.id])){const c=cleanAll({[x.id]:x.data})[x.id];if(c){logs[x.id]=c;changed=true}}keep();if(adoptKey())changed=true;
- show(Object.keys(dirty).length?'Menunggu sinkron…':'Tersinkron');if(changed&&document.activeElement?.tagName!=='INPUT'&&!draft)render()}
+ const dulu=boleh(),tolak=[];await klaim();
+ for(let pass=0;pass<3&&Object.keys(dirty).length;pass++)for(const k of Object.keys(dirty)){const v=dirty[k];if(tolak.includes(k))continue;
+  try{if(logs[k])await rpc('lk_put',{p_id:k,p_data:logs[k],...(jaga&&kunciku()?{p_kunci:kunciku()}:{})})}
+  catch(e){if(!/bukan pemilik/.test(e.message))throw e;sudahKlaim=false;tolak.push(k);continue}
+  if(dirty[k]===v)delete dirty[k];keep()}
+ const rows=await rpc('lk_get',{});let changed=boleh()!==dulu;for(const x of rows)if(!dirty[x.id]&&JSON.stringify(logs[x.id])!==JSON.stringify(cleanAll({[x.id]:x.data})[x.id])){const c=cleanAll({[x.id]:x.data})[x.id];if(c){logs[x.id]=c;changed=true}}keep();if(adoptKey())changed=true;
+ show(tolak.length?belumKirim(tolak[0]):Object.keys(dirty).length?'Menunggu sinkron…':'Tersinkron');if(changed&&document.activeElement?.tagName!=='INPUT'&&!draft)render()}
  catch(e){show('Tersimpan di HP ini, belum tersinkron: '+e.message)}finally{syncing=null}})())}
-let rev=Date.now();function save(k){dirty[k]=++rev;try{keep()}catch(e){}clearTimeout(timers[k]);timers[k]=setTimeout(()=>{const data=JSON.parse(JSON.stringify(logs[k]));chain=chain.then(async()=>{try{if(store)await store.doc('logs/'+k).set(data);else{keep();if(cfg){await sync();return}}status=store?'Tersimpan':'Tersimpan di HP ini saja'}catch(e){status='Gagal menyimpan. Cek sinyal atau akses, lalu isi ulang.'}const s=document.getElementById('st');if(s)s.textContent=status})},500)}
+/* tidak pernah dibuang: menunggu di HP ini sampai pemiliknya login */
+const belumKirim=k=>{const n=NM[k[0]==='a'?1:0];return aku===null?L_('Catatan terakhir di HP ini belum terkirim. Catat lewat KaraHomes setelah login.','Your latest entries here were not sent. Log in KaraHomes instead.'):bolehDok(k)?L_('Belum terkirim. Tekan 🏠, tunggu sebentar, lalu buka Fit lagi.','Not sent yet. Tap 🏠, wait a moment, then open Fit again.'):L_('Ada catatan '+n+' di HP ini yang belum terkirim. Login sebagai '+n+' untuk mengirimnya.','Some of '+n+'’s entries on this phone were not sent. Sign in as '+n+' to send them.')};
+let rev=Date.now();/* pengaman terakhir: catatan pasangan dikembalikan seperti semula, tidak pernah disimpan */
+function batal(k){let a={};try{a=cleanAll(JSON.parse(localStorage.getItem('lk')))}catch(e){}if(a[k])logs[k]=a[k];else delete logs[k]}
+function save(k){if(!store&&!bolehDok(k)){batal(k);return}dirty[k]=++rev;try{keep()}catch(e){}clearTimeout(timers[k]);timers[k]=setTimeout(()=>{const data=JSON.parse(JSON.stringify(logs[k]));chain=chain.then(async()=>{try{if(store)await store.doc('logs/'+k).set(data);else{keep();if(cfg){await sync();return}}status=store?'Tersimpan':'Tersimpan di HP ini saja'}catch(e){status='Gagal menyimpan. Cek sinyal atau akses, lalu isi ulang.'}const s=document.getElementById('st');if(s)s.textContent=status})},500)}
 const log=()=>logs[key()]||(logs[key()]={who,date:sel,ex:{},swap:{}});
 
 /* ---- muscle map ---- */
