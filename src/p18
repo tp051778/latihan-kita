@@ -9,12 +9,16 @@
   const slot=()=>{const l=log(),a=l.ex[id]||(l.ex[id]=[]);for(let j=0;j<=i;j++)a[j]=a[j]||{kg:'',reps:'',ok:false};return a[i]};
   row.querySelectorAll('input').forEach(inp=>{inp.disabled=!ready;inp.oninput=()=>{slot()[inp.dataset.f]=inp.value.replace(',','.');save(key())}});
   row.querySelector('[data-ok]').onclick=e=>{if(!ready)return;const s=slot();s.ok=!s.ok;const r=row.querySelector('[data-f="reps"]'),k=row.querySelector('[data-f="kg"]');
-   if(s.ok){if(!s.reps)s.reps=r.value=r.dataset.def;if(k&&!s.kg)s.kg=k.value=String(r.dataset.kg);if(+row.dataset.rest)rest(+row.dataset.rest)}
+   if(s.ok){if(!s.reps)s.reps=r.value=r.dataset.def;if(k&&!s.kg)s.kg=k.value=String(r.dataset.kg);if(id!=='walk')rest(restOf(id),id)}
    e.currentTarget.className=s.ok?'on':'';e.currentTarget.setAttribute('aria-pressed',s.ok);save(key())}});
  if($('fin'))$('fin').onclick=()=>{if(!ready)return;const l=log();l.done=!l.done;save(key());render()}}
-let end=0,tick;
-function rest(sec){end=Date.now()+sec*1000;$('timer').hidden=false;clearInterval(tick);const f=()=>{const left=Math.max(0,Math.ceil((end-Date.now())/1000));$('tl').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');if(!left){clearInterval(tick);$('tl').textContent=lang==='en'?'done, go':'selesai, lanjut';navigator.vibrate&&navigator.vibrate(300)}};f();tick=setInterval(f,250)}
-$('plus').onclick=()=>rest(Math.max(0,(end-Date.now())/1000)+15);$('stop').onclick=()=>{clearInterval(tick);$('timer').hidden=true};
+let end=0,tick,restId='',restWho=0;
+const running=id=>end>Date.now()&&restId===id&&restWho===who;
+function paintRest(){main.querySelectorAll('.rt').forEach(r=>{const on=running(r.dataset.rt),b=r.querySelector('[data-rgo]');b.classList.toggle('on',on);b.textContent=on?'■ '+mmss(Math.ceil((end-Date.now())/1000)):'▶ '+L_('Mulai','Start')})}
+function stopRest(){clearInterval(tick);end=0;$('timer').hidden=true;paintRest()}
+function rest(sec,id){if(id){restId=id;restWho=who;$('tn').textContent=E[id]?E[id].n:''}end=Date.now()+sec*1000;$('timer').hidden=false;clearInterval(tick);
+ const f=()=>{const left=Math.max(0,Math.ceil((end-Date.now())/1000));$('tl').textContent=mmss(left);if(!left){clearInterval(tick);end=0;$('tl').textContent=L_('selesai, lanjut','done, go');navigator.vibrate&&navigator.vibrate(300)}paintRest()};f();tick=setInterval(f,250)}
+$('plus').onclick=()=>rest(Math.max(0,(end-Date.now())/1000)+15);$('stop').onclick=stopRest;
 if(document.addEventListener)document.addEventListener('visibilitychange',()=>{const n=iso(new Date());if(!document.hidden&&n!==today){if(sel===today){sel=n;draft=null}today=n;render()}});
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 if(!still)requestAnimationFrame(function a(ms){const u=(1-Math.cos(ms/3200*2*Math.PI))/2;for(const el of live){const r=el.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight)el.innerHTML=frame(el.dataset.fig,u)}requestAnimationFrame(a)});

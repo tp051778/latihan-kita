@@ -52,33 +52,37 @@ function wireHome(){
  main.querySelectorAll('[data-share]').forEach(b=>b.onclick=()=>share(b.dataset.share))}
 
 
-/* ---- clock in (location), summary, body data, settings ---- */
-const GK='k_1970-01-02',RADIUS=200;
-const gyms=()=>((logs[GK]||{}).gyms)||[];
-const dist=(a,b)=>{const R_=6371000,r=Math.PI/180,x=(b.lng-a.lng)*r*Math.cos((a.lat+b.lat)*r/2),y=(b.lat-a.lat)*r;return Math.hypot(x,y)*R_};
-let clockmsg='',gymmsg='';
+/* ---- check in (time first, location tag follows), summary, body data, settings ---- */
+let clockmsg='';
 function locate(){return new Promise((ok,no)=>{if(!navigator.geolocation)return no(new Error('x'));navigator.geolocation.getCurrentPosition(p=>ok({lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy}),no,{enableHighAccuracy:true,timeout:15000,maximumAge:0})})}
-const locErr=e=>e&&e.code===1?'Izin lokasi ditolak. Aktifkan di Pengaturan iPhone → Safari → Lokasi.':'Lokasi belum terbaca. Coba lagi di dekat jendela atau pintu.';
+const L_=(a,b)=>lang==='en'?b:a;
+const locErr=e=>e&&e.code===1?L_('Check-in tersimpan tanpa lokasi, karena izin lokasi ditolak. Izinkan lokasi untuk browser ini di pengaturan HP, lalu ketuk Tag lokasi.','Checked in without a location: permission was denied. Allow location for this browser in your phone settings, then tap Tag location.'):L_('Check-in tersimpan, tapi lokasi belum terbaca. Coba ketuk Tag lokasi.','Checked in, but no location yet. Try Tag location.');
 const hm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const mins=c=>c&&c.in&&c.out&&c.out>c.in&&c.out-c.in<6*36e5?Math.round((c.out-c.in)/6e4):0;
 const came=(s,w=who)=>!!((logs[key(s,w)]||{}).clock||{}).in;
 function clockCard(){const c=(logs[key()]||{}).clock;
- if(sel!==today)return `<div class="c">${c?`<b>✓ Hadir</b> <small>${hm(c.in)}${c.out?' – '+hm(c.out):''}</small>`:sel<today?'<b>Rest</b> <small>tidak clock in</small>':'<small>Clock in bisa di hari-H.</small>'}</div>`;
+ if(sel!==today)return `<div class="c">${c?`<b>✓ Hadir</b> <small>${hm(c.in)}${c.out?' – '+hm(c.out):''}</small>${geoLine(c)}`:sel<today?'<b>Rest</b> <small>tidak check in</small>':'<small>Check in bisa di hari-H.</small>'}</div>`;
  let h='<div class="c clock">';
- if(!c)h+=gyms().length?'<button id="cin" class="on go">Clock in</button><small>Hanya bisa di area gym. Tidak clock in berarti rest.</small>':'<b>Simpan dulu lokasi gym</b><br><small>Sekali saja, saat kamu sedang di gym.</small><button data-tab-go="set" class="go">Buka Pengaturan</button>';
- else if(!c.out)h+=`<p>Masuk <b>${hm(c.in)}</b></p><button id="cout" class="on go">Clock out</button><button id="cundo" class="link">Salah pencet? Batalkan</button>`;
+ if(!c)h+='<button id="cin" class="on go">Check in</button>';
+ else if(!c.out)h+=`<p>Masuk <b>${hm(c.in)}</b></p><button id="cout" class="on go">Check out</button><button id="cundo" class="link">Salah pencet? Batalkan</button>`;
  else h+=`<p><b>✓ Selesai</b> ${hm(c.in)} – ${hm(c.out)} · <b>${mins(c)}</b> menit</p>`;
- return h+`<p class="mut" role="status">${clockmsg}</p></div>`}
-async function clockIn(){if(!ready)return;clockmsg='Mencari lokasi…';render();const w=who;
- try{const p=await locate();if(p.acc>1000){clockmsg='Sinyal lokasi terlalu lemah. Coba lagi.';render();return}
-  const near=gyms().map(g=>[dist(p,g),g]).sort((a,b)=>a[0]-b[0])[0];
-  if(!near||near[0]>RADIUS+Math.min(p.acc,150)){clockmsg='Kamu belum di area gym'+(near?' (±'+(near[0]>1000?(near[0]/1000).toFixed(1)+' km':Math.round(near[0])+' m')+')':'')+'.';render();return}
-  const[k,l]=dayDoc(today,w);l.clock={in:Date.now()};save(k);clockmsg=''}catch(e){clockmsg=locErr(e)}render()}
-function todayView(){const mood=(logs[key()]||{}).mood,d=DAYS.find(x=>x[0]===(logs[key()]||{}).day),c=(logs[key()]||{}).clock;
+ return h+geoLine(c)+`<p class="mut" role="status">${esc(clockmsg)}</p></div>`}
+function geoLine(c,ask=sel===today){if(!c)return'';const g=c.geo;
+ if(g)return `<div class="geo">📍 <a href="https://www.google.com/maps?q=${g.lat},${g.lng}" target="_blank" rel="noopener noreferrer">${L_('Lihat lokasi check-in','View check-in location')}</a> · ±${g.acc} m</div>`;
+ return ask&&!c.out?`<button class="link" data-geo${tagging?' disabled':''}>📍 ${tagging?L_('Mencari lokasi…','Finding location…'):L_('Tag lokasi','Tag location')}</button>`:''}
+let tagging=false;
+/* jangan ganggu orang yang sedang mengetik */
+function calm(){if(/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||''))return;const y=scrollY;render();scrollTo(0,y)}
+async function tagGeo(s,w){if(!ready||tagging)return;tagging=true;clockmsg='';calm();let m='';
+ try{const p=await locate(),l=logs[key(s,w)];if(l&&l.clock){l.clock.geo={lat:+p.lat.toFixed(5),lng:+p.lng.toFixed(5),acc:Math.round(p.acc)};save(key(s,w))}}catch(e){m=locErr(e)}
+ tagging=false;if(who===w)clockmsg=m;calm()}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-geo]'))tagGeo(today,who)});
+/* jam masuk langsung tersimpan; lokasi menyusul supaya check in tidak pernah tertahan sinyal */
+function clockIn(){if(!ready)return false;const w=who,s=today,[k,l]=dayDoc(s,w);if(l.clock&&l.clock.in)return false;l.clock={in:Date.now()};save(k);tagGeo(s,w);return true}
+function todayView(){const c=(logs[key()]||{}).clock;
  let h=hero()+clockCard();if(c&&c.pt===undefined&&sel===today)h+=ptAsk();
- h+=`<div class="c"><details id="pre"${preopen?' open':''}><summary>Kondisi hari ini ${mood?MOODS[mood-1][0]:''} ${d?d[1]:''}</summary><p><b>Mood kamu hari ini gimana?</b></p><div class="moods">${MOODS.map((x,i)=>`<button data-mood="${i+1}" class="${mood===i+1?'on':''}" aria-pressed="${mood===i+1}"><span>${x[0]}</span><small>${x[1]}</small></button>`).join('')}</div>${mood?`<p class="mut">${MOODS[mood-1][2]}</p>`:''}</details></div>`;
  return h+(c&&c.pt?ptCard():today_())}
-let preopen=false,openx={};
+let openx={};
 
 /* ---- game: XP, levels, duel, badges (all derived from the diary, nothing extra stored) ---- */
 const sessionOk=l=>mins(l.clock)>=20;
@@ -105,7 +109,7 @@ function arena(){const G=[game(0),game(1)],m=monday(today),max=Math.max(1,G[0].w
  let h=`<div class="c vs"><b>Duel minggu ini</b><div class="vsrow">${[0,1].map(i=>`<div><div class="ava p${i}">${G[i].week>G[1-i].week?'👑':NM[i][0]}</div><b>${NM[i]}</b><div class="pts">${G[i].week}</div><small>XP</small></div>`).join('<em>VS</em>')}</div>${[0,1].map(i=>xpbar(G[i].week,max,COL[i])).join('')}<p><small>Total menang mingguan</small> <b>${won(0)} – ${won(1)}</b></p></div>`;
  h+=`<div class="c"><b>🤝 Misi berdua</b><br><small>Latihan bareng 2x minggu ini</small>${xpbar(together_,2)}<small>${Math.min(together_,2)} / 2 ${together_>=2?'🎉':''}</small></div>`;
  h+=[0,1].map(i=>`<div class="c"><div class="row" style="justify-content:space-between"><b>${NM[i]} · level ${G[i].lv}</b><small>${G[i].total} XP</small></div><div class="badges">${BADGES.map(([e,n,d,f])=>`<div class="${f(G[i])?'got':''}"><span>${e}</span><b>${n}</b><small>${d}</small></div>`).join('')}</div></div>`).join('');
- h+=`<div class="c"><details data-x="_xp"${openx._xp?' open':''}><summary>Cara dapat XP</summary><p><small>Sesi (clock in sampai clock out, min. 20 menit): 100<br>Set dicentang: 5 per set, maks. 150. Sesi PT: 150<br>Rekor beban baru: 30, maks. 3 per sesi<br>Catat 2 makanan: 20 · Capai protein: 40 · Air cukup: 20<br>Maks. 5 sesi berhadiah per minggu, jadi rest tidak rugi.</small></p></details></div>`;return h}
+ h+=`<div class="c"><details data-x="_xp"${openx._xp?' open':''}><summary>Cara dapat XP</summary><p><small>Sesi (check in sampai check out, min. 20 menit): 100<br>Set dicentang: 5 per set, maks. 150. Sesi PT: 150<br>Rekor beban baru: 30, maks. 3 per sesi<br>Catat 2 makanan: 20 · Capai protein: 40 · Air cukup: 20<br>Maks. 5 sesi berhadiah per minggu, jadi rest tidak rugi.</small></p></details></div>`;return h}
 function toast(t){const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
 function finish(){const[k,l]=dayDoc(today);if(!l.clock)return;const b=game(who);l.clock.out=Date.now();l.done=true;save(k);render();const a=game(who);
  if(a.total>b.total)toast((a.lv>b.lv?'🎉 LEVEL '+a.lv+'! ':'✨ ')+'+'+(a.total-b.total)+' XP');else if(mins(l.clock)<20)toast(lang==='en'?'Under 20 minutes: no session XP':'Kurang dari 20 menit: belum dapat XP sesi')}
@@ -167,19 +171,16 @@ function summary(){if(sWho===null)sWho=who;const chips=(a,cur,attr)=>`<div class
 
 /* ---- settings ---- */
 function settings(){return `<div class="c"><b>Tampilan</b><div class="chips"><button data-theme-btn>${isDark()?'☀️ Terang':'🌙 Gelap'}</button><button data-lang>${lang==='en'?'Bahasa Indonesia':'English'}</button></div></div>
-<div class="c"><b>Lokasi gym</b><br><small>Dipakai untuk clock in (radius ${RADIUS} m). Tekan saat kamu sedang di gym.</small>${gyms().map((g,i)=>`<div class="li"><span>Gym ${i+1}</span><button data-gdel="${i}" aria-label="Hapus">✕</button></div>`).join('')}<button id="gadd" style="margin-top:8px">Simpan lokasi saya sekarang</button><p class="mut" role="status">${gymmsg}</p></div>
 ${keyCard()}<div class="c"><details><summary>Program latihan ${NM[who]}</summary>${[1,2,3,4,5,6,0].map(i=>{const p=PLAN[who][i];return `<p><b>${DN[i]}: ${p[0]}</b><br><small>${p[1].split(' ').map(id=>E[id].n.split(' (')[0]).join(', ')}</small></p>`}).join('')}<p><small>Rest kamu tentukan sendiri, usahakan minimal 1 hari seminggu. Pekan 12, 24, 36, 48, 60 kurangi 1 set. Nyeri sendi: stop dan tanya coach.</small></p></details></div>`+program()}
 function wireMore(){const each=(q,f)=>document.querySelectorAll(q).forEach(b=>b.onclick=()=>f(b));
  each('[data-theme-btn]',()=>{theme=isDark()?'light':'dark';try{localStorage.setItem('lktheme',theme)}catch(e){}paint();render()});
  each('[data-lang]',()=>{lang=lang==='en'?'id':'en';try{localStorage.setItem('lklang',lang)}catch(e){}location.reload()});
  each('[data-tab-go]',b=>{tab=b.dataset.tabGo;render();scrollTo(0,0)});
- each('#cin',clockIn);
+ each('#cin',()=>{if(clockIn())openCheck()});
  each('#cout',finish);
  each('[data-pt]',b=>{if(!ready)return;const[k,l]=dayDoc(sel);if(!l.clock)return;l.clock.pt=b.dataset.pt==='1';save(k);render()});
  if($('ptnote'))$('ptnote').onchange=e=>{const[k,l]=dayDoc(sel);l.ptnote=e.target.value.slice(0,600);save(k)};
  each('#cundo',()=>{const[k,l]=dayDoc(today);delete l.clock;save(k);render()});
- each('#gadd',async()=>{if(!ready)return;gymmsg='Mencari lokasi…';render();try{const p=await locate();if(p.acc>150){gymmsg='Lokasi kurang akurat (±'+Math.round(p.acc)+' m). Coba lagi di dekat jendela.'}else{logs[GK]={who:0,date:'1970-01-02',ex:{},swap:{},gyms:[...gyms(),{lat:p.lat,lng:p.lng}].slice(-5)};save(GK);gymmsg='✓ Lokasi gym tersimpan.'}}catch(e){gymmsg=locErr(e)}render()});
- each('[data-gdel]',b=>{if(!ready)return;logs[GK]={who:0,date:'1970-01-02',ex:{},swap:{},gyms:gyms().filter((_,i)=>i!==+b.dataset.gdel)};save(GK);render()});
  each('[data-fs]',b=>{sSec=b.dataset.fs;render()});each('[data-fr]',b=>{sRange=+b.dataset.fr;render()});each('[data-fp]',b=>{sWho=+b.dataset.fp;render()});
  if($('fx'))$('fx').onchange=e=>{sEx=e.target.value;render()};if($('fm'))$('fm').onchange=e=>{sBody=e.target.value;render()};
  each('#bsnap',()=>$('bphoto').click());
@@ -189,7 +190,6 @@ function wireMore(){const each=(q,f)=>document.querySelectorAll(q).forEach(b=>b.
   if(!/^\d{4}-\d\d-\d\d$/.test(date)||date>today||!Object.keys(o).length){bmsg='Isi tanggal (tidak boleh ke depan) dan minimal satu angka.';bdraft={date,...o};render();return}
   const[k,l]=dayDoc(date);l.body=o;save(k);bdraft=null;bmsg='';render()});
  each('[data-bdel]',b=>{if(!ready||!confirm(lang==='en'?'Delete this result?':'Hapus hasil ini?'))return;const[k,l]=dayDoc(b.dataset.bdel);delete l.body;save(k);render()});
- if($('pre'))$('pre').ontoggle=()=>preopen=$('pre').open;
  main.querySelectorAll('details[data-x]').forEach(d=>d.ontoggle=()=>openx[d.dataset.x]=d.open)}
 async function readBody(b64){const prompt='Ini lembar hasil InBody atau timbangan komposisi tubuh. Baca angkanya. Jawab hanya satu objek JSON: {"w":berat kg,"smm":skeletal muscle mass kg,"bfm":body fat mass kg,"pbf":percent body fat,"vis":visceral fat level,"bmr":kcal,"score":skor InBody}. Hilangkan kunci yang tidak ada.';
  let err;for(const model of ['gemini-3.5-flash-lite','gemini-3.8-flash']){try{const j=await gemini(model,{contents:[{parts:[{text:prompt},{inline_data:{mime_type:'image/jpeg',data:b64}}]}],generationConfig:{responseMimeType:'application/json'}});
@@ -238,24 +238,38 @@ function today_(){const it=list(sel),w=week(sel),deload=w>0&&w%12===0;let h=`<p 
  h+='<div class="c"><b>Pemanasan 3 menit</b><br><small>Squat, glute bridge, arm circle, cat-cow. Treadmill-nya di akhir sesi.</small></div>';
  it.forEach(x=>{const e=E[x.id],g=suggest(x.id),saved=((logs[key()]||{}).ex||{})[x.id]||[],n=(((logs[key()]||{}).sets)||{})[x.id]||Math.max(1,e.s-(deload&&e.s>1?1:0)-((logs[key()]||{}).check==='y'&&e.kg&&e.s>1?1:0))+(more().set&&e.kg?1:0),reps=x.min||x.reps||e.r,sw=x.replaced||x.extra?null:SWAP[x.base];
   h+=`<div class="c"><div class="ex"><div class="fig" data-fig="${x.id}">${frame(x.id,0)}</div><div><h3 style="font-size:15px">${e.n}</h3><div>${n} × ${reps}${g.kg!==''?` · <b style="color:var(--acc)">${g.kg} kg</b>`:''}</div><small>${g.why}</small></div></div>`;
-  for(let i=0;i<n;i++){const v=saved[i]||{};h+=`<div class="set" data-ex="${x.id}" data-i="${i}" data-rest="${e.rest}"><span>${i+1}</span>${e.kg?`<input id="${x.id}-${i}-kg" data-f="kg" inputmode="decimal" aria-label="Beban kg set ${i+1}" placeholder="${g.kg===''?'':g.kg+' '}kg" value="${esc(v.kg)}">`:'<span class="mut">tanpa beban</span>'}<input id="${x.id}-${i}-r" data-f="reps" inputmode="numeric" aria-label="Rep set ${i+1}" data-def="${reps}" data-kg="${g.kg}" placeholder="${reps}${x.min?' menit':''}" value="${esc(v.reps)}"><button data-ok class="${v.ok?'on':''}" aria-pressed="${!!v.ok}" aria-label="Set ${i+1} selesai">✓</button></div>`}
+  for(let i=0;i<n;i++){const v=saved[i]||{};h+=`<div class="set" data-ex="${x.id}" data-i="${i}"><span>${i+1}</span>${e.kg?`<input id="${x.id}-${i}-kg" data-f="kg" inputmode="decimal" aria-label="Beban kg set ${i+1}" placeholder="${g.kg===''?'':g.kg+' '}kg" value="${esc(v.kg)}">`:'<span class="mut">tanpa beban</span>'}<input id="${x.id}-${i}-r" data-f="reps" inputmode="numeric" aria-label="Rep set ${i+1}" data-def="${reps}" data-kg="${g.kg}" placeholder="${reps}${x.min?' menit':''}" value="${esc(v.reps)}"><button data-ok class="${v.ok?'on':''}" aria-pressed="${!!v.ok}" aria-label="Set ${i+1} selesai">✓</button></div>`}
+  if(x.id!=='walk')h+=restRow(x.id);
   const note=((logs[key()]||{}).note||{})[x.id],old=note===undefined?Object.values(logs).filter(l=>l.who===who&&l.date<sel&&l.note&&l.note[x.id]!==undefined).sort((a,b)=>b.date.localeCompare(a.date))[0]:null;
   h+=`<details data-x="${x.id}"${openx[x.id]?' open':''}><summary>Cara & atur</summary>${HOW[x.id]?`<p>${HOW[x.id][lang==='en'?1:0]}</p>`:''}<div class="chips">${sw?`<button data-swap="${x.base}" data-bar="${x.id===sw[0]?0:1}">Ganti ke ${x.id===sw[0]?'dumbel':'barbel'}</button>`:''}<button data-sets="${x.id}" data-n="${n-1}" aria-label="Kurangi set">− set</button><button data-sets="${x.id}" data-n="${n+1}" aria-label="Tambah set">+ set</button>${!x.extra&&x.base!=='walk'?`<button data-change="${x.base}">Ganti</button>`:''}${x.extra?`<button data-del="${x.id}">Hapus</button>`:`<button data-hide="${x.base}" data-ex="${x.id}">Hapus</button>`}${x.replaced?`<button data-undo="${x.base}">Balikkan</button>`:''}</div><input class="txt" data-note="${x.id}" aria-label="Catatan" placeholder="Catatan (mis. setelan kursi)" value="${esc(note??(old?old.note[x.id]:''))}"></details></div>`});
- h+=planCard();
  h+=undo+picker();
  return h+`<div class="c"><b>Peregangan 6 menit</b><br><small>Hip flexor, hamstring, figure 4, dada, lat. 30 detik per sisi.</small></div><div class="c"><details data-x="_s"${openx._s||changing?' open':''}><summary>Ubah sesi & WFO/WFH</summary>${dayCard(sel)}${moveCard()}</details></div>`}
-let changing=null,pmsg='',qa={},qopen=false,snap=null;
-const QS=[['Tidur semalam?','Sleep last night?',['Nyenyak','Good'],['Lumayan','Okay'],['Kurang','Poor']],['Badan pegal?','Muscle soreness?',['Tidak','None'],['Sedikit','A little'],['Banget','A lot']],['Tenaga?','Energy?',['Penuh','High'],['Biasa','Normal'],['Lemes','Low']],['Nyeri sendi?','Joint pain?',['Tidak','None'],['Ringan','Mild'],['Tajam','Sharp']]];
-const verdict=a=>{const t=a.reduce((n,v)=>n+v,0);return a[3]===2||t>=5?'r':t>=2?'y':'g'};
+let changing=null,pmsg='';
+/* cek kesiapan: 4 pertanyaan setelah check in; pertanyaan tenaga sekaligus mengisi mood */
+const QS=[['Tidur semalam?','Sleep last night?',['Nyenyak','Good'],['Lumayan','Okay'],['Kurang','Poor']],['Badan pegal?','Muscle soreness?',['Tidak','None'],['Sedikit','A little'],['Banget','A lot']],['Nyeri sendi?','Joint pain?',['Tidak','None'],['Ringan','Mild'],['Tajam','Sharp']]];
+const TIRED=[2,2,1,0,2];
+const verdict=(a,mood)=>{const t=a[0]+a[1]+a[2]+TIRED[mood-1];return mood===5||a[2]===2||t>=5?'r':t>=2?'y':'g'};
 const VERDICT={g:['🟢 Lanjut sesuai rencana','🟢 Go as planned'],y:['🟡 Kurangi: tiap latihan beban dikurangi 1 set','🟡 Ease off: one set less on each weighted exercise'],r:['🔴 Sebaiknya istirahat. Nyeri tajam: stop dan tanya coach','🔴 Better rest. Sharp pain: stop and ask your coach']};
-function readyCard(){const v=(logs[key()]||{}).check,L=lang==='en'?1:0;if(sel!==today)return'';
- let h=`<div class="c" id="cek"><b>${L?'30 second readiness check':'Cek kesiapan 30 detik'}</b>`;
- if(v&&!qopen)return h+`<p>${VERDICT[v][L]}</p><button data-qredo>${L?'Check again':'Cek ulang'}</button></div>`;
- if(!qopen)return h+`<br><button data-qopen style="margin-top:8px">${L?'Start':'Mulai'}</button></div>`;
- return h+QS.map((q,i)=>`<p>${q[L]}</p><div class="chips">${[0,1,2].map(n=>`<button data-q="${i}" data-v="${n}" class="${qa[i]===n?'on':''}">${q[n+2][L]}</button>`).join('')}</div>`).join('')+'</div>'}
-function planCard(){const L=lang==='en'?1:0;if(sel>today)return'';
- const back=snap&&snap.k===key()?`<button data-planundo style="margin-top:8px">${L?'Undo':'Batalkan'}</button>`:'';
- return `<div class="c" id="plan"><button class="go" data-plan>✓ ${L?'Done as planned':'Selesai sesuai rencana'}</button><small>${L?'Ticks every set with the suggested weight and reps.':'Semua set dicentang dengan beban dan rep saran.'}</small>${back}</div>`}
+function readyCard(){const l=logs[key()]||{},v=l.check;if(sel!==today||(!v&&!(l.clock&&l.clock.in)))return'';
+ return `<div class="c" id="cek">${v?`<b>${VERDICT[v][L_(0,1)]}</b><br>`:''}<button data-qopen class="link">${v?L_('Cek ulang kondisi','Check again'):L_('Isi cek kondisi','How are you today?')}</button></div>`}
+function openCheck(){if(!ready||$('kondisi'))return;const w=who,s=today,a=[];let mood=0;
+ const o=document.createElement('div');o.id='kondisi';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',L_('Cek kondisi','Condition check'));
+ o.innerHTML=`<div><h2>${L_('Gimana kondisimu?','How are you today?')}</h2><div class="moods">${MOODS.map((x,i)=>`<button data-m="${i+1}" aria-pressed="false"><span>${x[0]}</span><small>${L_(x[1],tr1(x[1]))}</small></button>`).join('')}</div>${QS.map((q,i)=>`<p>${q[L_(0,1)]}</p><div class="q3">${[0,1,2].map(n=>`<button data-q="${i}" data-v="${n}" aria-pressed="false">${q[n+2][L_(0,1)]}</button>`).join('')}</div>`).join('')}<button class="link" data-x>${L_('Lewati','Skip')}</button></div>`;
+ document.body.append(o);
+ const mark=b=>{b.parentNode.querySelectorAll('button').forEach(z=>{z.classList.toggle('on',z===b);z.setAttribute('aria-pressed',z===b)});
+  if(!mood||[0,1,2].some(i=>a[i]===undefined))return;const[k,l]=dayDoc(s,w);l.mood=mood;l.check=verdict(a,mood);save(k);o.remove();render();scrollTo(0,0)};
+ o.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mood=+b.dataset.m;mark(b)});
+ o.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{a[+b.dataset.q]=+b.dataset.v;mark(b)});
+ o.querySelector('[data-x]').onclick=()=>o.remove();o.querySelector('button').focus()}
+/* lama istirahat per gerakan, satu dokumen per orang supaya Ken dan Audy tidak saling menimpa */
+const RD='1970-01-04',ownRest=()=>((logs[key(RD)]||{}).rests)||{};
+const restOf=id=>ownRest()[id]||((((logs['k_1970-01-03']||{}).pref||[])[who])||{}).rest||(E[id]||{}).rest||60;
+const mmss=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
+function saveRests(r){const k=key(RD);logs[k]={who,date:RD,ex:{},swap:{},rests:r};save(k)}
+const restRow=id=>`<div class="rt" data-rt="${id}"><span role="img" aria-label="${L_('Istirahat','Rest')}">⏱️</span><button data-rs="-15" aria-label="${L_('Kurangi 15 detik','15 seconds less')}">−</button><b>${mmss(restOf(id))}</b><button data-rs="15" aria-label="${L_('Tambah 15 detik','15 seconds more')}">+</button><button data-rgo></button></div>`;
+function wireRest(){main.querySelectorAll('.rt').forEach(r=>{const id=r.dataset.rt;
+  r.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{if(!ready)return;const n=Math.max(15,Math.min(600,restOf(id)+ +b.dataset.rs));saveRests({...ownRest(),[id]:n});r.querySelector('b').textContent=mmss(n)});
+  r.querySelector('[data-rgo]').onclick=()=>{if(running(id))stopRest();else rest(restOf(id),id)}});paintRest()}
 function picker(){const opts=Object.keys(E).filter(i=>i!=='walk').sort((a,b)=>E[a].n.localeCompare(E[b].n)).map(i=>`<option value="${i}">${esc(E[i].n)}</option>`).join('');
  return `<div class="c" id="picker"><b>${changing?'Ganti '+esc(E[changing].n)+' dengan':'Tambah gerakan'}</b><select id="addsel" style="margin-top:6px"><option value="">Pilih gerakan…</option>${opts}</select><input class="txt" id="newex" placeholder="atau ketik nama gerakan baru"><button id="addex" style="margin-top:8px">${changing?'Ganti':'Tambahkan'}</button><p class="mut">${pmsg}</p></div>`}
 /* custom exercises live inside each day's doc so they sync */

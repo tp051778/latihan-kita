@@ -4,15 +4,14 @@ const T=(a,b)=>lang==='en'?b:a,loc=()=>lang==='en'?'en-GB':'id-ID';
 const clockText=()=>new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
 const go=t=>{tab=t;sel=today;render();scrollTo(0,0)};
 function view(){const l=logs[key(today)]||{},c=l.clock,p=planFor(today),items=list(today),parts=kara.groups(items.filter(x=>x.id!=='walk'&&E[x.id]).flatMap(x=>E[x.id].m));
- const days=weekDays(monday(today)),n=days.filter(d=>came(d,who)).length,m=l.meals||[],kcal=Math.round(sum(m,'k')),pro=Math.round(sum(m,'p')),g=game(who),o=game(1-who),noGym=!gyms().length;
+ const days=weekDays(monday(today)),n=days.filter(d=>came(d,who)).length,m=l.meals||[],kcal=Math.round(sum(m,'k')),pro=Math.round(sum(m,'p')),g=game(who),o=game(1-who);
  let h='';
- if(!c)h+=`<button class="h-check" data-h="in"><b>Check in</b><small>${noGym?T('Pertama kali: simpan dulu lokasi gym','First time: save the gym location'):T('Tekan saat sudah di gym','Tap when you are at the gym')}</small></button>`;
+ if(!c)h+=`<button class="h-check" data-h="in"><b>Check in</b><small>${T('Jam dan lokasi tercatat otomatis','Time and location are saved for you')}</small></button>`;
  else if(!c.out)h+=`<button class="h-check on" data-h="out"><b>Check out</b><small>${T('Masuk','In since')} ${hm(c.in)}</small></button>`;
  else h+=`<div class="h-check done"><b>✓ ${T('Selesai','Done')}</b><small>${hm(c.in)} – ${hm(c.out)} · ${mins(c)} ${T('menit','min')}</small></div>`;
+ h+=geoLine(c,true);
  if(clockmsg)h+=`<p class="mut" role="status">${esc(clockmsg)}</p>`;
  h+=gallery();
- h+=l.mood?`<button class="h-w h-moodset" data-h="remood"><span>${MOODS[l.mood-1][0]}</span><div><b>${MOODS[l.mood-1][1]}</b><small>${MOODS[l.mood-1][2]}</small></div></button>`
-  :`<div class="h-w"><b>${T('Gimana kondisimu?','How do you feel?')}</b><div class="h-moods">${MOODS.map((x,i)=>`<button data-mood="${i+1}"><span>${x[0]}</span><small>${x[1]}</small></button>`).join('')}</div></div>`;
  h+=`<button class="h-w h-today" data-h="today"><div><small>${T('Latihan hari ini','Today’s workout')}</small><b>${p?esc(p[0]):T('Istirahat','Rest')}</b><small>${p?items.length+T(' gerakan · lihat ›',' exercises · view ›'):T('Nikmati liburnya','Enjoy the day off')}</small></div>${kara.mascot(who,parts.length>3?parts.filter(x=>x==='leg'||x==='chest'||x==='arm'):parts,104)}</button>`;
  h+=`<div class="h-grid">
  <button class="h-w t1" data-h="today"><small>${T('Minggu ini','This week')}</small><b>${n}×</b><span class="h-dots">${days.map(d=>`<i class="${came(d,who)?'d':''}"></i>`).join('')}</span></button>
@@ -49,9 +48,10 @@ function autoWalk(wed){const n=week(today),kc=n>=25?[30,60]:n>=13?[25,40]:[10,30
 const value=n=>pref(who)[n]??(n==='walk'?autoWalk(0):n==='wed'?autoWalk(1):n==='k'?DAY[who][0]:n==='p'?DAY[who][1]:CUPS[who]);
 function setPref(n,v){const all=[{...pref(0)},{...pref(1)}];if(n)all[who][n]=v;else Object.keys(LIM).forEach(k=>delete all[who][k]);if(n&&v===0)delete all[who][n];logs[PK]={who:0,date:'1970-01-03',ex:{},swap:{},pref:all};save(PK);applyPrefs();const at=scrollY;render();scrollTo(0,at)}
 function restCard(){const d=document.createElement('div');d.className='h-w';const cur=pref(who).rest||0;
- d.innerHTML=`<b>⏱️ ${T('Timer istirahat','Rest timer')}</b><small>${T('Otomatis mengikuti tiap gerakan, atau pilih sendiri (detik).','Auto follows each exercise, or pick your own (seconds).')}</small><div class="h-rest">${[0,45,60,90,120,180].map(v=>`<button data-rs="${v}" class="${cur===v?'on':''}" aria-pressed="${cur===v}">${v||T('Otomatis','Auto')}</button>`).join('')}</div>`;
+ d.innerHTML=`<b>⏱️ ${T('Istirahat bawaan','Default rest')}</b><small>${T('Dalam detik. Dipakai gerakan yang belum kamu atur sendiri di halaman Latihan.','In seconds. Used by exercises you have not set yourself on the Workout page.')}</small><div class="h-rest">${[0,45,60,90,120,180].map(v=>`<button data-rs="${v}" class="${cur===v?'on':''}" aria-pressed="${cur===v}">${v||T('Otomatis','Auto')}</button>`).join('')}</div>${Object.keys(ownRest()).length?`<button class="link" data-rreset>${T('Kembalikan semua gerakan ke bawaan','Reset every exercise to default')}</button>`:''}`;
+ const rr=d.querySelector('[data-rreset]');if(rr)rr.onclick=()=>{if(ready&&confirm(T('Hapus lama istirahat yang kamu atur per gerakan?','Clear the rest times you set per exercise?'))){saveRests({});const y=scrollY;render();scrollTo(0,y)}};
  d.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{if(ready)setPref('rest',+b.dataset.rs)});return d}
-const minus=document.createElement('button');minus.textContent=T('−15 dtk','−15 sec');minus.onclick=()=>rest(Math.max(1,(end-Date.now())/1000-15));$('plus').before(minus);
+const minus=document.createElement('button');minus.textContent='−15';minus.setAttribute('aria-label',T('−15 detik','−15 seconds'));minus.onclick=()=>rest(Math.max(1,(end-Date.now())/1000-15));$('plus').before(minus);
 function prefCard(){const d=document.createElement('div');const row=(n,label,unit)=>`<div class="h-step"><span>${label}<small>${unit}</small></span><button data-step="${n}" data-d="-1" aria-label="${T('Kurangi','Less')} ${label}">−</button><b>${value(n)}</b><button data-step="${n}" data-d="1" aria-label="${T('Tambah','More')} ${label}">+</button></div>`;
  const me=kara.look(who);
  d.innerHTML=`<div class="h-w"><b>${T('Profil & karakter','Profile & character')}</b><label class="h-lab">${T('Nama','Name')}<input id="h-name" maxlength="14" value="${esc(NM[who])}" autocomplete="off"></label><div class="h-pick">${[['bear',T('Beruang','Bear')],['bunny',T('Kelinci','Bunny')],['cat',T('Kucing','Cat')]].map(([k,t])=>`<button data-ch="${k}" class="${me.kind===k?'on':''}" aria-pressed="${me.kind===k}">${kara.mascot(who,[],64,{kind:k,band:me.band})}<small>${t}</small></button>`).join('')}</div><small>${T('Warna ikat kepala','Headband color')}</small><div class="h-bands">${kara.BANDS.map((c,i)=>`<button data-band="${i}" class="${me.band===c?'on':''}" style="background:${c}" aria-label="${T('Warna','Color')} ${i+1}" aria-pressed="${me.band===c}"></button>`).join('')}</div></div><div class="h-w"><b>${T('Latihan','Workout')} · ${NM[who]}</b>${row('walk',T('Treadmill','Treadmill'),T('menit per sesi','minutes per session'))}${row('wed',T('Treadmill Rabu','Wednesday treadmill'),T('menit','minutes'))}</div><div class="h-w"><b>${T('Target harian','Daily targets')} · ${NM[who]}</b>${row('k',T('Kalori','Calories'),'kkal')}${row('p','Protein',T('gram','grams'))}${row('w',T('Air minum','Water'),T('gelas','cups'))}<button class="link" data-reset>${T('Kembalikan ke bawaan','Reset to default')}</button></div>`;
@@ -65,11 +65,11 @@ function prefCard(){const d=document.createElement('div');const row=(n,label,uni
 const KEEP=30;let pruned=false;
 function prune(){if(pruned||!ready)return;pruned=true;const limit=add(today,-KEEP);Object.entries(logs).forEach(([k,l])=>{if(l.pic&&l.date<limit){delete l.pic;save(k)}})}
 async function shrink(file){const img=await createImageBitmap(file),s=Math.min(1,320/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);let q=.65,out=c.toDataURL('image/jpeg',q);while(out.length>40000&&q>.25){q-=.1;out=c.toDataURL('image/jpeg',q)}return out}
-function selfie(){if(!ready||document.getElementById('selfie'))return;if(!gyms().length)return go('set');
+function selfie(){if(!ready||document.getElementById('selfie'))return;
  const w=who,o=document.createElement('div');o.id='selfie';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
  o.innerHTML=`${kara.mascot(w,[],150)}<b>${T('Selfie dulu dong','Selfie time')}, ${esc(NM[w])}! 📸</b><p role="status">${T('Buktikan kamu sudah di gym','Show you made it to the gym')}</p><button class="big">📷<span>${T('Ambil selfie','Take a selfie')}</span></button><input type="file" accept="image/*" capture="user" hidden><button class="skip">${T('lewati','skip')}</button><button class="x" aria-label="${T('Batal','Cancel')}">✕</button>`;
  document.body.append(o);const input=o.querySelector('input');
- const run=async pic=>{o.remove();who=w;sel=today;await clockIn();const l=logs[key(today,w)];if(l&&l.clock&&l.clock.in){if(pic){l.pic=pic;save(key(today,w))}go('today')}};
+ const run=pic=>{o.remove();who=w;sel=today;const ok=clockIn(),l=logs[key(today,w)];if(ok&&pic){l.pic=pic;save(key(today,w))}go('today');if(ok)openCheck()};
  o.querySelector('.big').onclick=()=>input.click();o.querySelector('.skip').onclick=()=>run();o.querySelector('.x').onclick=()=>o.remove();
  input.onchange=async()=>{const f=input.files[0];if(!f)return;try{run(await shrink(f))}catch(e){o.querySelector('p').textContent=T('Foto gagal dibaca, coba lagi.','Could not read the photo, try again.');input.value=''}}}
 function gallery(){const rows=[];for(let i=0;i<7;i++){const d=add(today,-i);[0,1].forEach(w=>{const l=logs[key(d,w)];if(l&&l.pic)rows.push(`<figure><img src="${l.pic}" alt="Selfie ${esc(NM[w])}"><figcaption>${esc(NM[w])} · ${DN[dt(d).getDay()]}</figcaption></figure>`)})}
@@ -77,7 +77,6 @@ function gallery(){const rows=[];for(let i=0;i<7;i++){const d=add(today,-i);[0,1
 async function act(a){
  if(a==='in')return selfie();
  if(a==='out'){if(confirm(T('Selesai latihan dan check out?','Finish and check out?'))){sel=today;finish()}return}
- if(a==='remood'){if(!ready)return;const k=key(today);delete logs[k].mood;save(k);render();return}
  if(a==='body'){sSec='badan';sWho=who;return go('sum')}
  if(a==='sum')sWho=who;
  go(a)}
@@ -87,8 +86,6 @@ button.h-check,div.h-check{display:flex;flex-direction:column;justify-content:ce
 .h-check b{font-size:40px;line-height:1.1}.h-check small{color:#fff;font-size:15px}.h-check.on{background:var(--head)}div.h-check.done{background:#228a74}
 .h-w{display:block;width:100%;background:var(--card);color:var(--fg);border:0;border-radius:28px;padding:18px;margin:12px 0;text-align:left}
 .h-w b{display:block;font-size:20px}.h-w small{color:var(--mut)}
-.h-moods{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:12px}.h-moods button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0;border-radius:20px;min-width:0}.h-moods span{font-size:32px}.h-moods small{font-size:11px;color:var(--fg)}
-button.h-moodset{display:flex;gap:14px;align-items:center}.h-moodset>span{font-size:40px}
 button.h-today{display:flex;justify-content:space-between;align-items:center;gap:8px}.h-today b{font-size:28px;margin:4px 0}
 .h-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.h-grid .h-w{margin:0;min-height:134px;border-radius:28px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start}
 .h-grid b{font-size:36px;line-height:1.1}.h-grid em{font-size:18px;font-style:normal;color:var(--mut)}
@@ -111,9 +108,8 @@ render=function(){applyPrefs();prune();base();
  const nav=$('nav');
  nav.innerHTML=[['home','🏠',T('Beranda','Home')],['today','🏋️',T('Latihan','Workout')],['meal','🍽️',T('Makan','Meals')],['set','⚙️',T('Pengaturan','Settings')]].map(([k,i,t])=>`<button data-tab="${k}" class="${tab===k?'on':''}"><i aria-hidden="true">${i}</i>${t}</button>`).join('');
  nav.querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;changing=null;if(tab==='home')sel=today;render();scrollTo(0,0)});
- if(tab==='today'){main.querySelectorAll('.herocard').forEach(e=>e.remove());const pre=main.querySelector('#pre');if(pre)pre.closest('.c').remove()}
+ if(tab==='today'){main.querySelectorAll('.herocard').forEach(e=>e.remove());}
  if(tab==='set'){const c=prefCard();c.append(restCard());main.prepend(c)}
- if(tab==='today'){const fix=pref(who).rest;if(fix)main.querySelectorAll('[data-rest]').forEach(e=>{if(+e.dataset.rest)e.dataset.rest=fix});const first=main.querySelector('[data-rest]');if(first){const c=first.closest('.c');if(c)c.before(restCard())}}
  const cin=main.querySelector('#cin');if(cin)cin.onclick=()=>selfie();
  if(tab!=='home')return;
  const h1=head.querySelector('h1');if(h1)h1.outerHTML=`<div class="h-now"><div class="h-hi">${hello()}, ${esc(NM[who])} 👋</div><div class="t" id="know">${clockText()}</div><div>${new Date().toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div></div>`;

@@ -2,12 +2,7 @@ function wireEx(){
  main.querySelectorAll('[data-sets]').forEach(b=>b.onclick=()=>{if(!ready)return;const n=Math.max(1,Math.min(10,+b.dataset.n)),id=b.dataset.sets,l=log();(l.sets=l.sets||{})[id]=n;if(l.ex[id])l.ex[id]=l.ex[id].slice(0,n);save(key());render()});
  main.querySelectorAll('[data-note]').forEach(i=>{i.disabled=!ready;i.oninput=()=>{const l=log();(l.note=l.note||{})[i.dataset.note]=i.value;save(key())}});
  main.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(!ready)return;const l=log();l.extra=(l.extra||[]).filter(i=>i!==b.dataset.del);delete l.ex[b.dataset.del];save(key());render()});
- main.querySelectorAll('[data-qopen],[data-qredo]').forEach(b=>b.onclick=()=>{qopen=true;qa={};render()});
- main.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{if(!ready)return;qa[b.dataset.q]=+b.dataset.v;const at=scrollY;if(Object.keys(qa).length===QS.length){const l=log();l.check=verdict(QS.map((q,i)=>qa[i]));qopen=false;save(key())}render();scrollTo(0,at)});
- main.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>{if(!ready||!confirm(lang==='en'?'Tick all sets as planned?':'Centang semua set sesuai rencana?'))return;const l=log();snap={k:key(),ex:JSON.stringify(l.ex)};
-  main.querySelectorAll('.set').forEach(row=>{const id=row.dataset.ex,i=+row.dataset.i,a=l.ex[id]||(l.ex[id]=[]),r=row.querySelector('[data-f="reps"]'),k=row.querySelector('[data-f="kg"]');for(let j=0;j<=i;j++)a[j]=a[j]||{kg:'',reps:'',ok:false};const s=a[i];if(s.ok)return;s.ok=true;if(!s.reps)s.reps=r.value||r.dataset.def;if(k&&!s.kg)s.kg=k.value||String(r.dataset.kg||'')});
-  const at=scrollY;save(key());render();scrollTo(0,at)});
- main.querySelectorAll('[data-planundo]').forEach(b=>b.onclick=()=>{if(!ready||!snap||snap.k!==key())return;log().ex=JSON.parse(snap.ex);snap=null;const at=scrollY;save(key());render();scrollTo(0,at)});
+ main.querySelectorAll('[data-qopen]').forEach(b=>b.onclick=openCheck);wireRest();
  main.querySelectorAll('[data-hide]').forEach(b=>b.onclick=()=>{if(!ready)return;const l=log(),id=b.dataset.ex,done=(l.ex[id]||[]).some(x=>x&&x.ok);if(done&&!confirm('Set yang sudah dicentang ikut terhapus. Lanjut?'))return;l.hide=[...new Set([...(l.hide||[]),b.dataset.hide])];delete l.ex[id];save(key());render()});
  main.querySelectorAll('[data-unhide]').forEach(b=>b.onclick=()=>{if(!ready)return;const l=log();l.hide=(l.hide||[]).filter(i=>i!==b.dataset.unhide);save(key());render()});
  main.querySelectorAll('[data-change]').forEach(b=>b.onclick=()=>{changing=b.dataset.change;render();$('picker').scrollIntoView()});

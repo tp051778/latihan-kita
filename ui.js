@@ -33,7 +33,6 @@ function workout(){const rows=[...main.querySelectorAll('.set')];if(!rows.length
   mark();ok.addEventListener('click',()=>{mark();stats()});r.querySelectorAll('input').forEach(x=>x.addEventListener('input',stats))});
  /* .sh bukan baris set sungguhan */
  main.querySelectorAll('.set.sh').forEach(h=>h.className='shead');
- const rc=$m('.h-rest'),pl=$m('#plan');if(rc&&pl)pl.after(rc.closest('.h-w'));
  stats()}
 function sheet(){const l=logs[key()]||{},c=l.clock,open=c&&c.in&&!c.out&&sel===today,note=(l.note||{}).session||'';
  const o=el(`<div id="sheet" role="dialog" aria-modal="true"><div><b class="h">${T('Selesaikan sesi?','Finish the session?')}</b>
@@ -122,7 +121,7 @@ function nav(){const on={sum:'prog',ex:'prog',arena:'home',body:'prog'}[tab]||ta
  $('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{const t=b.dataset.tab;if(t==='today'||t==='home')sel=today;if(t==='prog')who2=who;go(t)})}
 
 const css=document.createElement('style');
-css.textContent=`header[hidden]{display:none}main{padding-bottom:190px}#timer{bottom:calc(108px + env(safe-area-inset-bottom))}
+css.textContent=`header[hidden]{display:none}main{padding-bottom:190px}#timer{bottom:calc(108px + env(safe-area-inset-bottom))}body:has(>a[aria-label="KaraHomes"]) #timer{bottom:calc(140px + env(safe-area-inset-bottom))}
 #nav{align-items:center}#nav button{min-width:0;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px}#nav button i{font-style:normal;font-size:19px}
 #nav button.play{flex:none;width:68px;height:68px;margin-top:-30px;border-radius:50%;background:var(--acc);color:#fff;border:4px solid var(--bg);justify-content:center}#nav button.play i{font-size:22px}
 #wbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;background:var(--card);border-bottom:3px solid var(--acc);padding:calc(8px + env(safe-area-inset-top)) 12px 8px;margin:0 -16px}
