@@ -14,6 +14,8 @@ const RELEASES=[{v:4,steps:[
  S('set','main .h-w:has(.h-step)',['9. Atur sendiri','Menit treadmill dan target harian bisa kalian ubah di sini.'],['9. Your settings','Change treadmill minutes and daily targets here.']),
  S('set','main .c:has(#gadd)',['10. Lokasi gym','Lakukan sekali saat sedang di gym: ketuk "Simpan lokasi saya sekarang". Tanpa ini belum bisa check in.'],['10. Gym location','Do this once at the gym: tap "Save my current location". Check in needs it.']),
  S('home','.h-check',['Siap latihan! 💪','Itu saja. Selamat latihan berdua.'],['Ready to train! 💪','That is all. Enjoy training together.'])
+]},{v:5,steps:[
+ S('today','#picker',['Atur gerakan sendiri','Tambah gerakan di sini. Untuk menghapus satu gerakan, buka "Cara & atur" di kartunya lalu ketuk Hapus. Bisa dikembalikan.'],['Your own exercises','Add exercises here. To remove one, open its card options and tap delete. You can restore it.'])
 ]}];
 const LATEST=Math.max(...RELEASES.map(r=>r.v));
 const get=()=>{try{return +localStorage.getItem('lktour')||0}catch(e){return LATEST}};
