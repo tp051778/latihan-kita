@@ -234,15 +234,28 @@ function wireDay(){
 function today_(){const it=list(sel),w=week(sel),deload=w>0&&w%12===0;let h=`<p class="mut" id="st">${esc(status)}</p>`;
  const gone=(logs[key()]||{}).hide||[],undo=gone.length?`<div class="c"><b>Dihapus dari hari ini</b><div class="chips">${gone.map(b=>{const r=((logs[key()]||{}).rep||{})[b]||b;return`<button data-unhide="${b}">↩︎ ${esc(E[r]?E[r].n:r)}</button>`}).join('')}</div></div>`:'';
  if(!it.length)return h+(gone.length?'':'<div class="c">Istirahat juga bagian dari program. Jalan santai boleh.</div>')+undo+picker()+moveCard();
+ h+=readyCard();
  h+='<div class="c"><b>Pemanasan 3 menit</b><br><small>Squat, glute bridge, arm circle, cat-cow. Treadmill-nya di akhir sesi.</small></div>';
- it.forEach(x=>{const e=E[x.id],g=suggest(x.id),saved=((logs[key()]||{}).ex||{})[x.id]||[],n=(((logs[key()]||{}).sets)||{})[x.id]||Math.max(1,e.s-(deload&&e.s>1?1:0))+(more().set&&e.kg?1:0),reps=x.min||x.reps||e.r,sw=x.replaced||x.extra?null:SWAP[x.base];
+ it.forEach(x=>{const e=E[x.id],g=suggest(x.id),saved=((logs[key()]||{}).ex||{})[x.id]||[],n=(((logs[key()]||{}).sets)||{})[x.id]||Math.max(1,e.s-(deload&&e.s>1?1:0)-((logs[key()]||{}).check==='y'&&e.kg&&e.s>1?1:0))+(more().set&&e.kg?1:0),reps=x.min||x.reps||e.r,sw=x.replaced||x.extra?null:SWAP[x.base];
   h+=`<div class="c"><div class="ex"><div class="fig" data-fig="${x.id}">${frame(x.id,0)}</div><div><h3 style="font-size:15px">${e.n}</h3><div>${n} × ${reps}${g.kg!==''?` · <b style="color:var(--acc)">${g.kg} kg</b>`:''}</div><small>${g.why}</small></div></div>`;
   for(let i=0;i<n;i++){const v=saved[i]||{};h+=`<div class="set" data-ex="${x.id}" data-i="${i}" data-rest="${e.rest}"><span>${i+1}</span>${e.kg?`<input id="${x.id}-${i}-kg" data-f="kg" inputmode="decimal" aria-label="Beban kg set ${i+1}" placeholder="${g.kg===''?'':g.kg+' '}kg" value="${esc(v.kg)}">`:'<span class="mut">tanpa beban</span>'}<input id="${x.id}-${i}-r" data-f="reps" inputmode="numeric" aria-label="Rep set ${i+1}" data-def="${reps}" data-kg="${g.kg}" placeholder="${reps}${x.min?' menit':''}" value="${esc(v.reps)}"><button data-ok class="${v.ok?'on':''}" aria-pressed="${!!v.ok}" aria-label="Set ${i+1} selesai">✓</button></div>`}
   const note=((logs[key()]||{}).note||{})[x.id],old=note===undefined?Object.values(logs).filter(l=>l.who===who&&l.date<sel&&l.note&&l.note[x.id]!==undefined).sort((a,b)=>b.date.localeCompare(a.date))[0]:null;
   h+=`<details data-x="${x.id}"${openx[x.id]?' open':''}><summary>Cara & atur</summary>${HOW[x.id]?`<p>${HOW[x.id][lang==='en'?1:0]}</p>`:''}<div class="chips">${sw?`<button data-swap="${x.base}" data-bar="${x.id===sw[0]?0:1}">Ganti ke ${x.id===sw[0]?'dumbel':'barbel'}</button>`:''}<button data-sets="${x.id}" data-n="${n-1}" aria-label="Kurangi set">− set</button><button data-sets="${x.id}" data-n="${n+1}" aria-label="Tambah set">+ set</button>${!x.extra&&x.base!=='walk'?`<button data-change="${x.base}">Ganti</button>`:''}${x.extra?`<button data-del="${x.id}">Hapus</button>`:`<button data-hide="${x.base}" data-ex="${x.id}">Hapus</button>`}${x.replaced?`<button data-undo="${x.base}">Balikkan</button>`:''}</div><input class="txt" data-note="${x.id}" aria-label="Catatan" placeholder="Catatan (mis. setelan kursi)" value="${esc(note??(old?old.note[x.id]:''))}"></details></div>`});
+ h+=planCard();
  h+=undo+picker();
  return h+`<div class="c"><b>Peregangan 6 menit</b><br><small>Hip flexor, hamstring, figure 4, dada, lat. 30 detik per sisi.</small></div><div class="c"><details data-x="_s"${openx._s||changing?' open':''}><summary>Ubah sesi & WFO/WFH</summary>${dayCard(sel)}${moveCard()}</details></div>`}
-let changing=null,pmsg='';
+let changing=null,pmsg='',qa={},qopen=false,snap=null;
+const QS=[['Tidur semalam?','Sleep last night?',['Nyenyak','Good'],['Lumayan','Okay'],['Kurang','Poor']],['Badan pegal?','Muscle soreness?',['Tidak','None'],['Sedikit','A little'],['Banget','A lot']],['Tenaga?','Energy?',['Penuh','High'],['Biasa','Normal'],['Lemes','Low']],['Nyeri sendi?','Joint pain?',['Tidak','None'],['Ringan','Mild'],['Tajam','Sharp']]];
+const verdict=a=>{const t=a.reduce((n,v)=>n+v,0);return a[3]===2||t>=5?'r':t>=2?'y':'g'};
+const VERDICT={g:['🟢 Lanjut sesuai rencana','🟢 Go as planned'],y:['🟡 Kurangi: tiap latihan beban dikurangi 1 set','🟡 Ease off: one set less on each weighted exercise'],r:['🔴 Sebaiknya istirahat. Nyeri tajam: stop dan tanya coach','🔴 Better rest. Sharp pain: stop and ask your coach']};
+function readyCard(){const v=(logs[key()]||{}).check,L=lang==='en'?1:0;if(sel!==today)return'';
+ let h=`<div class="c" id="cek"><b>${L?'30 second readiness check':'Cek kesiapan 30 detik'}</b>`;
+ if(v&&!qopen)return h+`<p>${VERDICT[v][L]}</p><button data-qredo>${L?'Check again':'Cek ulang'}</button></div>`;
+ if(!qopen)return h+`<br><button data-qopen style="margin-top:8px">${L?'Start':'Mulai'}</button></div>`;
+ return h+QS.map((q,i)=>`<p>${q[L]}</p><div class="chips">${[0,1,2].map(n=>`<button data-q="${i}" data-v="${n}" class="${qa[i]===n?'on':''}">${q[n+2][L]}</button>`).join('')}</div>`).join('')+'</div>'}
+function planCard(){const L=lang==='en'?1:0;if(sel>today)return'';
+ const back=snap&&snap.k===key()?`<button data-planundo style="margin-top:8px">${L?'Undo':'Batalkan'}</button>`:'';
+ return `<div class="c" id="plan"><button class="go" data-plan>✓ ${L?'Done as planned':'Selesai sesuai rencana'}</button><small>${L?'Ticks every set with the suggested weight and reps.':'Semua set dicentang dengan beban dan rep saran.'}</small>${back}</div>`}
 function picker(){const opts=Object.keys(E).filter(i=>i!=='walk').sort((a,b)=>E[a].n.localeCompare(E[b].n)).map(i=>`<option value="${i}">${esc(E[i].n)}</option>`).join('');
  return `<div class="c" id="picker"><b>${changing?'Ganti '+esc(E[changing].n)+' dengan':'Tambah gerakan'}</b><select id="addsel" style="margin-top:6px"><option value="">Pilih gerakan…</option>${opts}</select><input class="txt" id="newex" placeholder="atau ketik nama gerakan baru"><button id="addex" style="margin-top:8px">${changing?'Ganti':'Tambahkan'}</button><p class="mut">${pmsg}</p></div>`}
 /* custom exercises live inside each day's doc so they sync */
