@@ -216,6 +216,7 @@ function clean(d){if(!d||typeof d!=='object'||!/^\d{4}-\d\d-\d\d$/.test(d.date))
  if(typeof d.auto==='boolean')o.auto=d.auto;if(Array.isArray(d.pm))o.pm=d.pm.filter(x=>/^(quad|glute|ham|calf|abs|chest|tri|back|bi|sho|low|add)$/.test(x)).slice(0,12);if(Array.isArray(d.ptids))o.ptids=d.ptids.filter(id).slice(0,20);
  if(d.body&&typeof d.body==='object'){const b={};for(const q of['w','smm','bfm','pbf','vis','bmr','score'])if(+d.body[q]>0)b[q]=num(d.body[q]);if(Object.keys(b).length)o.body=b}
  if(d.date==='1970-01-04')for(const[k,v]of obj(d.rests)){const n=Math.round(+v);if(n>=15&&n<=600)(o.rests=o.rests||{})[k]=n}
+ if(+d.km>0&&+d.km<=100)o.km=Math.round(+d.km*100)/100;
  if(d.water)o.water=Math.max(0,Math.min(30,Math.round(+d.water)||0));
  if(d.date==='1970-01-03'&&Array.isArray(d.pref))o.pref=[0,1].map(i=>{const q={},x=d.pref[i]||{};for(const[n,lo,hi]of[['walk',5,90],['wed',5,90],['k',1200,4000],['p',40,250],['w',4,20],['rest',30,300]]){const v=Math.round(+x[n]);if(v>=lo&&v<=hi)q[n]=v}const nm=safe(x.name).slice(0,14).trim();if(nm)q.name=nm;if(['bear','bunny','cat'].includes(x.ch))q.ch=x.ch;if([0,1,2,3,4,5].includes(x.band))q.band=x.band;return q});
  if(d.date==='1970-01-01'&&typeof d.ai==='string')o.ai=d.ai.replace(/[^A-Za-z0-9._-]/g,'').slice(0,200);

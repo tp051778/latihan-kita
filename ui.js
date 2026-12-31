@@ -42,7 +42,7 @@ function sheet(){const l=logs[key()]||{},c=l.clock,open=c&&c.in&&!c.out&&sel===t
  document.body.append(o);o.onclick=e=>{if(e.target===o)o.remove()};o.querySelector('[data-a="x"]').onclick=()=>o.remove();
  o.querySelector('[data-a="save"]').onclick=()=>{const[k,d]=dayDoc(sel),v=o.querySelector('textarea').value.replace(/[<>]/g,'').trim().slice(0,200);
   if(v)(d.note=d.note||{}).session=v;else if(d.note)delete d.note.session;o.remove();
-  if(open){save(k);finish()}else{d.done=true;save(k);keepY()}}}
+  if(open){save(k);finish()}else{d.done=true;save(k);keepY();window.rayakan&&rayakan(sel)}}}
 setInterval(()=>{if(tab==='today')stats()},30000);
 
 /* ---- grafik ---- */
