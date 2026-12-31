@@ -1,5 +1,5 @@
 // network first, cached copy when there is no signal
-const C='lk-v13';
+const C='lk-v14';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./tour.js','./coach.js','./mascot.js','./home.js'])).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(self.clients.claim())});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
