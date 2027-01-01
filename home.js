@@ -11,7 +11,7 @@ function view(){const l=logs[key(today)]||{},c=l.clock,p=planFor(today),items=li
  else h+=`<div class="h-check done"><b>✓ ${T('Selesai','Done')}</b><small>${hm(c.in)} – ${hm(c.out)} · ${mins(c)} ${T('menit','min')}</small></div>`;
  h+=geoLine(c,true);
  if(clockmsg)h+=`<p class="mut" role="status">${esc(clockmsg)}</p>`;
- h+=gallery();
+ h+=gallery()+arsip();
  h+=`<button class="h-w h-today" data-h="today"><div><small>${T('Latihan hari ini','Today’s workout')}</small><b>${p?esc(p[0]):T('Istirahat','Rest')}</b><small>${p?items.length+T(' gerakan · lihat ›',' exercises · view ›'):T('Nikmati liburnya','Enjoy the day off')}</small></div>${kara.mascot(who,parts.length>3?parts.filter(x=>x==='leg'||x==='chest'||x==='arm'):parts,104)}</button>`;
  h+=`<div class="h-grid">
  <button class="h-w t1" data-h="today"><small>${T('Minggu ini','This week')}</small><b>${n}×</b><span class="h-dots">${days.map(d=>`<i class="${came(d,who)?'d':''}"></i>`).join('')}</span></button>
@@ -72,6 +72,16 @@ function selfie(){if(!ready||document.getElementById('selfie'))return;
  const run=pic=>{o.remove();who=w;sel=today;const ok=clockIn(),l=logs[key(today,w)];if(ok&&pic){l.pic=pic;save(key(today,w))}go('today');if(ok)openCheck()};
  o.querySelector('.big').onclick=()=>input.click();o.querySelector('.skip').onclick=()=>run();o.querySelector('.x').onclick=()=>o.remove();
  input.onchange=async()=>{const f=input.files[0];if(!f)return;try{run(await shrink(f))}catch(e){o.querySelector('p').textContent=T('Foto gagal dibaca, coba lagi.','Could not read the photo, try again.');input.value=''}}}
+/* arsip selfie: dibagikan ke OneDrive lewat menu Bagikan HP, sebelum terhapus di hari ke-30. Tidak menghapus apa pun. */
+const tersimpan=()=>{try{return new Set(JSON.parse(localStorage.getItem('lkarsip'))||[])}catch(e){return new Set()}};
+function belumArsip(){const sudah=tersimpan();return Object.keys(logs).sort().filter(k=>/^[ka]_\d{4}-\d\d-\d\d$/.test(k)&&!sudah.has(k)&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(logs[k].pic||''))}
+const berkasSelfie=k=>{const b=atob(logs[k].pic.split(',')[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new File([u],k.slice(2)+' '+NM[k[0]==='a'?1:0].replace(/[^\w -]/g,'')+'.jpg',{type:'image/jpeg'})};
+function tandai(l){try{localStorage.setItem('lkarsip',JSON.stringify([...tersimpan(),...l].slice(-500)))}catch(e){}}
+async function arsipkan(){const l=belumArsip().slice(0,30);if(!l.length)return;const files=l.map(berkasSelfie);
+ try{if(navigator.canShare&&navigator.canShare({files}))await navigator.share({files});
+  else files.forEach(f=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)});
+  tandai(l);render()}catch(e){if(e.name!=='AbortError')alert(T('Belum berhasil, coba lagi.','That did not work, try again.'))}}
+function arsip(){const n=belumArsip().length;return n?`<div class="h-w"><small>${T(`Selfie dihapus dari app sesudah 30 hari. ${n} belum disimpan.`,`Selfies are deleted after 30 days. ${n} not saved yet.`)}</small><button id="arsipsf" style="display:block;margin-top:10px">${T('Simpan ke OneDrive','Save to OneDrive')}</button></div>`:''}
 function gallery(){const rows=[];for(let i=0;i<7;i++){const d=add(today,-i);[0,1].forEach(w=>{const l=logs[key(d,w)];if(l&&l.pic)rows.push(`<figure><img src="${l.pic}" alt="Selfie ${esc(NM[w])}"><figcaption>${esc(NM[w])} · ${DN[dt(d).getDay()]}</figcaption></figure>`)})}
  return rows.length?`<div class="h-w"><b>📸 ${T('Selfie di gym','Gym selfies')}</b><small>${T('7 hari terakhir. Foto dihapus otomatis setelah 30 hari.','Last 7 days. Photos are deleted after 30 days.')}</small><div class="h-pics">${rows.join('')}</div></div>`:''}
 async function act(a){
@@ -113,7 +123,7 @@ render=function(){applyPrefs();prune();base();
  const cin=main.querySelector('#cin');if(cin)cin.onclick=()=>selfie();
  if(tab!=='home')return;
  const h1=head.querySelector('h1');if(h1)h1.outerHTML=`<div class="h-now"><div class="h-hi">${hello()}, ${esc(NM[who])} 👋</div><div class="t" id="know">${clockText()}</div><div>${new Date().toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div></div>`;
- main.innerHTML=view();wireHome();extras();
+ main.innerHTML=view();wireHome();extras();const sf=main.querySelector('#arsipsf');if(sf)sf.onclick=arsipkan;
  main.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>act(b.dataset.h))};
 setInterval(()=>{const e=$('know');if(e)e.textContent=clockText()},5000);
 tab='home';render();
