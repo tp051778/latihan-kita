@@ -1,0 +1,150 @@
+/* Mode latihan satu gerakan per layar, kesalahan umum + video, tombol Gym/Rumah, rencana seminggu.
+   Catatan set tetap ditulis lewat baris set di halaman Latihan, jadi sinkron dan izin edit tidak berubah. */
+(()=>{
+const T=(a,b)=>lang==='en'?b:a,loc=()=>lang==='en'?'en-GB':'id-ID';
+const el=h=>{const d=document.createElement('div');d.innerHTML=h;return d.firstElementChild};
+
+/* [3 kesalahan Indonesia], [3 English]; dipisah titik koma */
+const SALAH={
+goblet:['Tumit terangkat;Lutut masuk ke dalam;Dada jatuh ke depan','Heels lifting;Knees caving in;Chest dropping'],
+squat:['Lutut masuk ke dalam;Punggung bawah membulat di bawah;Turun terlalu dangkal','Knees caving in;Lower back rounding at the bottom;Cutting depth short'],
+rdl_db:['Punggung membulat;Jadi jongkok karena lutut ditekuk terlalu dalam;Beban menjauh dari kaki','Rounding your back;Squatting it by bending the knees too much;Letting the weight drift forward'],
+rdl_bb:['Punggung membulat;Bar menjauh dari paha;Memaksa turun melewati batas lentur','Rounding your back;Bar drifting from your thighs;Forcing past your flexibility'],
+legpress:['Pinggul terangkat dari sandaran;Lutut dikunci di atas;Lutut masuk ke dalam','Hips lifting off the pad;Locking your knees;Knees caving in'],
+legcurl:['Beban diayun;Pinggul ikut terangkat;Kembali terlalu cepat','Swinging the weight;Hips lifting;Returning too fast'],
+calf:['Gerak setengah-setengah;Memantul di bawah;Lutut ikut menekuk','Half range;Bouncing at the bottom;Bending the knees'],
+deadbug:['Punggung bawah terangkat dari lantai;Gerak terburu-buru;Menahan napas','Lower back leaving the floor;Rushing;Holding your breath'],
+plank:['Pinggul turun;Pantat terlalu tinggi;Menahan napas','Hips sagging;Butt too high;Holding your breath'],
+bench_db:['Siku terbuka 90 derajat;Pantat terangkat dari bangku;Dumbel dibenturkan di atas','Elbows flared to 90 degrees;Butt leaving the bench;Clanging the dumbbells'],
+bench_bb:['Bar dipantulkan di dada;Siku terbuka lebar;Tanpa pengaman atau spotter','Bouncing off your chest;Flaring your elbows;No spotter or safety pins'],
+cablerow:['Badan mengayun ke belakang;Bahu naik ke telinga;Punggung membulat','Swinging your torso;Shrugging;Rounding your back'],
+pulldown:['Menarik ke belakang leher;Badan mengayun;Hanya memakai tangan, punggung tidak bekerja','Pulling behind the neck;Swinging;Arms doing all the work'],
+press_db:['Punggung melengkung;Siku terlalu ke belakang;Dumbel turun terlalu dangkal','Arching your back;Elbows too far back;Not lowering enough'],
+press_bb:['Punggung melengkung;Bar didorong melengkung ke depan;Lutut ikut mendorong','Arching your back;Bar drifting forward;Using your knees'],
+lateral:['Beban terlalu berat lalu diayun;Bahu naik ke telinga;Tangan lebih tinggi dari bahu','Too heavy and swinging;Shrugging;Raising above shoulder height'],
+facepull:['Siku turun;Badan condong ke belakang;Beban terlalu berat','Elbows dropping;Leaning back;Too heavy'],
+pushdown:['Siku maju mundur;Badan menekan dengan berat tubuh;Tidak diluruskan penuh','Elbows moving;Leaning your weight on it;Not locking out'],
+hammer:['Badan mengayun;Siku maju;Turun terlalu cepat','Swinging;Elbows drifting forward;Dropping too fast'],
+thrust_db:['Punggung melengkung di atas;Kaki terlalu jauh atau terlalu dekat;Pinggul tidak naik penuh','Arching at the top;Feet too far or too close;Not reaching full hip height'],
+thrust_bb:['Punggung melengkung di atas;Mendorong pakai ujung kaki;Bar tanpa bantalan','Arching at the top;Pushing through your toes;No bar pad'],
+split:['Lutut depan masuk ke dalam;Langkah terlalu pendek;Badan condong jauh','Front knee caving in;Stance too short;Leaning far forward'],
+legext:['Menendang beban;Pantat terangkat;Turun dijatuhkan','Kicking the weight;Butt lifting;Dropping the weight'],
+backext:['Melengkung berlebihan di atas;Gerak mengayun;Leher mendongak','Over-arching at the top;Swinging;Craning your neck'],
+abduct:['Beban dihentak;Badan mengayun;Kembali tanpa ditahan','Jerking the weight;Rocking your torso;No control on the way back'],
+adduct:['Beban dihentak;Buka terlalu lebar sampai nyeri;Kembali tanpa ditahan','Jerking the weight;Opening until it hurts;No control on the way back'],
+sideplank:['Pinggul turun;Badan berputar ke depan;Bahu tidak di atas siku','Hips sagging;Rolling forward;Shoulder not over elbow'],
+row_db:['Badan ikut memutar;Punggung membulat;Dumbel ditarik ke dada, bukan pinggul','Twisting your torso;Rounding your back;Pulling to your chest, not hip'],
+row_bb:['Punggung membulat;Badan naik turun;Menarik dengan hentakan','Rounding your back;Bobbing up and down;Jerking the bar'],
+incline:['Bangku terlalu tegak;Siku terbuka lebar;Pantat terangkat','Bench too steep;Elbows flared;Butt lifting'],
+straight:['Siku ditekuk banyak;Badan ikut mendorong;Bahu naik','Bending the elbows a lot;Using body weight;Shrugging'],
+reardelt:['Bahu naik;Beban diayun;Dada lepas dari sandaran','Shrugging;Swinging;Chest leaving the pad'],
+curl:['Badan mengayun;Siku maju;Pergelangan menekuk','Swinging;Elbows drifting forward;Bending the wrists'],
+triext:['Siku melebar;Punggung melengkung;Gerak setengah-setengah','Elbows flaring;Arching your back;Half range'],
+birddog:['Pinggul miring;Punggung melengkung;Gerak terlalu cepat','Hips tilting;Arching your back;Rushing'],
+mountain:['Pinggul naik turun;Bahu di belakang tangan;Napas ditahan','Hips bouncing;Shoulders behind hands;Holding your breath'],
+superman:['Mengangkat terlalu tinggi;Leher mendongak;Dihentak','Lifting too high;Craning your neck;Jerking up'],
+bridge:['Punggung bawah melengkung;Mendorong pakai ujung kaki;Lutut melebar','Arching your lower back;Pushing through toes;Knees splaying'],
+bwsquat:['Tumit terangkat;Lutut masuk ke dalam;Punggung membulat','Heels lifting;Knees caving in;Rounding your back'],
+pushup:['Pinggul turun;Siku terbuka 90 derajat;Turun setengah saja','Hips sagging;Elbows flared to 90 degrees;Half reps'],
+invrow:['Pinggul turun;Meja atau bar tidak kokoh;Leher maju duluan','Hips sagging;Unstable table or bar;Leading with your neck'],
+lunge:['Lutut depan masuk ke dalam;Langkah terlalu pendek;Lutut belakang menghantam lantai','Front knee caving in;Step too short;Banging the back knee'],
+dips:['Bahu naik ke telinga;Turun terlalu dalam sampai bahu nyeri;Bangku bisa bergeser','Shoulders shrugging;Going too deep for your shoulders;Bench that can slide'],
+sumo:['Lutut masuk ke dalam;Tumit terangkat;Dada jatuh ke depan','Knees caving in;Heels lifting;Chest dropping'],
+slrdl:['Pinggul terbuka ke samping;Punggung membulat;Terburu-buru sampai goyah','Hips opening to the side;Rounding your back;Rushing and wobbling'],
+slbridge:['Pinggul miring;Punggung melengkung;Mendorong pakai ujung kaki','Hips tilting;Arching your back;Pushing through toes'],
+calfbw:['Memantul di bawah;Gerak setengah-setengah;Tidak berpegangan','Bouncing;Half range;Not holding on'],
+pike:['Pinggul turun jadi push up biasa;Siku melebar;Kepala dihentak ke lantai','Hips dropping into a push up;Elbows flaring;Dropping your head'],
+ytw:['Leher mendongak;Dihentak;Bahu naik ke telinga','Craning your neck;Jerking;Shrugging'],
+walk:['Pegangan di treadmill;Langsung cepat tanpa pemanasan;Badan membungkuk','Holding the rails;Starting fast;Hunching over']};
+const salah=id=>{const s=SALAH[id];return s?`<ul class="salah">${s[lang==='en'?1:0].split(';').map(x=>`<li>${x}</li>`).join('')}</ul>`:''};
+const video=id=>E[id]&&!id.startsWith('c_')?`<a class="vid" href="https://www.youtube.com/results?search_query=${encodeURIComponent(E[id].n.replace(/\(.*?\)/g,'').trim()+' proper form')}" target="_blank" rel="noopener noreferrer">▶ ${T('Cari videonya di YouTube','Find videos on YouTube')}</a>`:'';
+const tips=id=>(SALAH[id]?`<b>${T('Kesalahan umum','Common mistakes')}</b>${salah(id)}`:'')+video(id);
+
+const baris=id=>[...main.querySelectorAll('.set')].filter(r=>r.dataset.ex===id);
+const urutan=()=>[...new Set([...main.querySelectorAll('.set[data-ex]')].map(r=>r.dataset.ex))];
+const tercentang=l=>Object.entries((l||{}).ex||{}).some(([id,a])=>id!=='walk'&&a.some(x=>x&&x.ok));
+
+/* ---- layar penuh ---- */
+let mode=null,jam=null,putar=0,lanjut=null;
+function tutup(){const o=$('layar');if(o)o.remove();mode=null;clearInterval(jam);clearTimeout(lanjut);cancelAnimationFrame(putar);document.body.classList.remove('penuh')}
+function buka(label){tutup();const o=el(`<div id="layar" role="dialog" aria-modal="true" aria-label="${label}"><div class="isi"></div></div>`);document.body.append(o);document.body.classList.add('penuh');return o.firstElementChild}
+
+/* ---- mode latihan ---- */
+function mulai(){if(!ready||!boleh())return;const ids=urutan();if(!ids.length)return;
+ const belum=ids.findIndex(id=>baris(id).some(r=>!r.querySelector('[data-ok]').classList.contains('on')));
+ const box=buka(T('Mode latihan','Workout mode'));mode={ids,i:Math.max(0,belum),w:who,s:sel,box};gambar();
+ jam=setInterval(istirahat,250);
+ if(!still){const a=ms=>{if(!mode)return;const f=mode.box.querySelector('.fig');if(f)f.innerHTML=frame(f.dataset.id,(1-Math.cos(ms/3200*2*Math.PI))/2);putar=requestAnimationFrame(a)};putar=requestAnimationFrame(a)}}
+const sah=()=>mode&&ready&&who===mode.w&&sel===mode.s&&boleh()&&baris(mode.ids[mode.i]).length;
+function istirahat(){if(!mode)return;const r=mode.box.querySelector('.jeda');if(!r)return;const s=Math.ceil((end-Date.now())/1000);r.hidden=!(s>0);if(s>0)r.querySelector('b').textContent=mmss(s)}
+function gambar(){if(!mode)return;if(!sah())return tutup();const{ids,i,box}=mode,id=ids[i],e=E[id],rows=baris(id);if(!e||!rows.length)return tutup();
+ const kg=rows[0].querySelector('[data-f="kg"]'),rep=rows[0].querySelector('[data-f="reps"]'),akhir=i===ids.length-1;
+ box.innerHTML=`<div class="atas"><button data-m="x" aria-label="${T('Tutup','Close')}">✕</button><span>${T('Gerakan','Exercise')} ${i+1} ${T('dari','of')} ${ids.length}</span></div>
+ <div class="ruas" aria-hidden="true">${ids.map((x,n)=>`<i class="${baris(x).every(r=>r.querySelector('[data-ok]').classList.contains('on'))?'d':''}${n===i?' k':''}"></i>`).join('')}</div>
+ <h2>${esc(e.n)}</h2><div class="sasaran">${rows.length} × ${esc(rep.dataset.def)}${kg&&rep.dataset.kg?` · <b>${esc(rep.dataset.kg)} kg</b>`:''}</div>
+ ${frame(id,0)?`<div class="fig" data-id="${esc(id)}">${frame(id,0)}</div>`:''}
+ <div class="jeda" hidden role="timer"><span>${T('Istirahat','Rest')}</span><b></b><button data-m="+">+15</button><button data-m="skip">${T('Lewati','Skip')}</button></div>
+ <div class="sets">${rows.map((r,n)=>{const k=r.querySelector('[data-f="kg"]'),p=r.querySelector('[data-f="reps"]'),on=r.querySelector('[data-ok]').classList.contains('on');
+  return `<div class="baris${on?' on':''}"><span>${n+1}</span>${k?`<label><input data-n="${n}" data-g="kg" inputmode="decimal" value="${esc(k.value)}" placeholder="${esc(rep.dataset.kg||'')}"><small>kg</small></label>`:`<em>${T('tanpa beban','bodyweight')}</em>`}<label><input data-n="${n}" data-g="reps" inputmode="numeric" value="${esc(p.value)}" placeholder="${esc(p.dataset.def)}"><small>${id==='walk'?T('menit','min'):'rep'}</small></label><button data-ok2="${n}" aria-pressed="${on}" aria-label="${T('Selesai set','Finish set')} ${n+1}">✓</button></div>`}).join('')}</div>
+ <div class="c">${HOW[id]?`<p>${HOW[id][lang==='en'?1:0]}</p>`:''}${tips(id)}</div>
+ <div class="bawah"><button data-m="p" ${i?'':'disabled'}>‹ ${T('Sebelumnya','Back')}</button><button data-m="n" class="on">${akhir?T('Selesai','Finish'):T('Berikutnya','Next')+' ›'}</button></div>`;
+ istirahat();
+ box.querySelectorAll('[data-g]').forEach(inp=>inp.oninput=()=>{if(!sah())return tutup();const r=baris(id)[+inp.dataset.n].querySelector(`[data-f="${inp.dataset.g}"]`);r.value=inp.value;r.dispatchEvent(new Event('input'))});
+ box.querySelectorAll('[data-ok2]').forEach(b=>b.onclick=()=>{if(!sah())return tutup();clearTimeout(lanjut);baris(id)[+b.dataset.ok2].querySelector('[data-ok]').click();const y=box.parentNode.scrollTop;gambar();box.parentNode.scrollTop=y;
+  if(!akhir&&baris(id).every(r=>r.querySelector('[data-ok]').classList.contains('on')))lanjut=setTimeout(()=>{if(mode&&mode.i===i)pindah(1)},900)});
+ const m=a=>box.querySelector(`[data-m="${a}"]`);
+ m('x').onclick=()=>{tutup();segar()};
+ m('+').onclick=()=>{rest(Math.max(0,(end-Date.now())/1000)+15);istirahat()};m('skip').onclick=()=>{stopRest();istirahat()};
+ m('p').onclick=()=>pindah(-1);
+ m('n').onclick=()=>{if(!akhir)return pindah(1);tutup();segar();const l=logs[key()]||{},w=$('wend');if(w&&l.clock&&l.clock.in)w.click()}}
+function pindah(n){clearTimeout(lanjut);if(!mode)return;mode.i=Math.max(0,Math.min(mode.ids.length-1,mode.i+n));gambar();if(mode)mode.box.parentNode.scrollTop=0}
+const segar=()=>{const y=scrollY;render();scrollTo(0,y)};
+
+/* ---- rencana seminggu ---- */
+function minggu(geser){const senin=add(monday(today),7*geser),box=buka(T('Rencana seminggu','Week plan')),tgl=s=>dt(s).toLocaleDateString(loc(),{day:'numeric',month:'short'});
+ const w=week(senin);
+ box.innerHTML=`<div class="atas"><button data-m="x" aria-label="${T('Tutup','Close')}">✕</button><span>${T('Rencana','Plan')} ${esc(NM[who])}</span></div>
+ <div class="pilihm"><button data-m="p" aria-label="${T('Minggu sebelumnya','Previous week')}">‹</button><b>${tgl(senin)} – ${tgl(add(senin,6))}<small>${w>0?T('pekan ','week ')+w:T('percobaan','trial')}</small></b><button data-m="n" aria-label="${T('Minggu berikutnya','Next week')}">›</button></div>
+ ${weekDays(senin).map(s=>{const p=planFor(s),it=list(s).filter(x=>E[x.id]),l=logs[key(s)]||{},pt=(PTW[week(s)]||[]).includes(dt(s).getDay()),sudah=l.done||(l.clock&&l.clock.in);
+  const ringan=week(s)>0&&week(s)%12===0,set=it.reduce((t,x)=>{const e=E[x.id];return t+((l.sets||{})[x.id]||Math.max(1,e.s-(ringan&&e.s>1?1:0)-(l.check==='y'&&e.kg&&e.s>1?1:0))+((l.more||{}).set&&e.kg?1:0))},0);
+  return `<button class="hari${s===today?' kini':''}" data-h="${s}"><span class="t">${DN[dt(s).getDay()]}<b>${dt(s).getDate()}</b></span><span class="n"><b>${p?esc(p[0]):it.length?T('Latihan tambahan','Extra training'):T('Istirahat','Rest')}</b><small>${it.length?it.length+T(' gerakan · ',' exercises · ')+set+' set':T('jalan santai boleh','an easy walk is fine')}${pt?' · PT':''}${l.home?' · 🏠':''}</small></span><span class="v">${sudah?'✓':'›'}</span></button>`}).join('')}`;
+ box.querySelector('[data-m="x"]').onclick=tutup;
+ box.querySelector('[data-m="p"]').onclick=()=>minggu(geser-1);box.querySelector('[data-m="n"]').onclick=()=>minggu(geser+1);
+ box.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{tutup();sel=b.dataset.h;tab='today';draft=null;changing=null;render();scrollTo(0,0)})}
+
+/* ---- tempel ke halaman ---- */
+const tombolMinggu=()=>{const b=el(`<button id="rencana" class="go">🗓️ ${T('Rencana seminggu','Week plan')}</button>`);b.onclick=()=>minggu(Math.round((dt(monday(sel))-dt(monday(today)))/6048e5));return b};
+function tempel(){
+ if(tab==='home'){const a=main.querySelector('.h-today');if(a)a.after(tombolMinggu())}
+ if(tab==='today'){const l=logs[key()]||{},pt=l.clock&&l.clock.pt,awal=main.querySelector('.set[data-ex]');
+  const atas=[];
+  if(!pt&&(planFor(sel)||awal)){const kunci=tercentang(l),t=el(`<div id="tempat" class="c"><div class="dua"><button data-r="0" class="${l.home?'':'on'}" aria-pressed="${!l.home}">🏋️ Gym</button><button data-r="1" class="${l.home?'on':''}" aria-pressed="${!!l.home}">🏠 ${T('Rumah','Home')}</button></div>${kunci?`<small>${T('Sudah ada set dicentang. Lepas centangnya dulu kalau mau ganti tempat.','A set is already ticked. Untick it to switch.')}</small>`:l.home?`<small>${T('Gerakan diganti versi tanpa alat gym. Untuk Inverted Row pakai meja yang kokoh.','Swapped to no-equipment moves. Use a sturdy table for Inverted Row.')}</small>`:''}</div>`);
+   t.querySelectorAll('[data-r]').forEach(b=>{b.disabled=kunci;b.onclick=()=>{if(!ready||!boleh()||tercentang(logs[key()]))return;const[k,d]=dayDoc(sel);if(b.dataset.r==='1')d.home=true;else delete d.home;save(k);segar()}});atas.push(t)}
+  if(awal&&sel<=today){const b=el(`<button id="mulaimode" class="go on">▶ ${T('Mode latihan (satu per satu)','Workout mode (one at a time)')}</button>`);b.onclick=mulai;atas.push(b)}
+  atas.push(tombolMinggu());
+  const st=$('st');if(st)st.after(...atas);else main.prepend(...atas);
+  main.querySelectorAll('details[data-x]').forEach(d=>{const id=d.dataset.x;if(E[id]&&!d.querySelector('.salah,.vid')){const x=el(`<div class="tips">${tips(id)}</div>`),c=d.querySelector('.chips');if(x)c?c.before(x):d.append(x)}})}
+ // halaman detail gerakan, tab cara melakukan
+ if(tab==='ex'&&!main.querySelector('.raksasa')){const f=main.querySelector('.c [data-fig]');if(f&&E[f.dataset.fig])f.parentNode.append(el(`<div class="tips">${tips(f.dataset.fig)}</div>`))}}
+
+const css=document.createElement('style');
+css.textContent=`#rencana,#mulaimode{margin:6px 0;font-weight:700;border-radius:18px;min-height:48px}#rencana{background:var(--card)}#mulaimode{background:var(--acc);color:#fff}
+.dua{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dua button{min-height:44px}#tempat small{display:block;margin-top:8px}#tempat button:disabled{opacity:.55}
+.salah{margin:6px 0;padding-left:20px}.vid{display:inline-block;margin:6px 0;color:var(--acc);font-weight:700;padding:6px 0}.tips{margin-top:8px}
+body.penuh{overflow:hidden}#layar{position:fixed;inset:0;z-index:70;background:var(--bg);color:var(--fg);overflow-y:auto;overscroll-behavior:contain}
+#layar .isi{max-width:620px;margin:auto;padding:calc(12px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
+#layar .atas{display:flex;align-items:center;gap:12px}#layar .atas button{width:44px;height:44px;padding:0;border-radius:50%;flex:none}#layar h2{font-size:24px;margin:12px 0 2px}
+.ruas{display:flex;gap:4px;margin-top:12px}.ruas i{flex:1;height:6px;border-radius:3px;background:var(--body)}.ruas i.d{background:#228a74}.ruas i.k{background:var(--acc)}
+#layar .sasaran{color:var(--mut)}#layar .sasaran b{color:var(--acc)}#layar .fig{max-width:300px;margin:10px auto}
+.jeda{display:flex;align-items:center;gap:8px;border:2px solid var(--acc);border-radius:18px;padding:8px 12px;margin:10px 0;background:var(--card)}.jeda[hidden]{display:none}.jeda span{flex:1}.jeda b{font-size:26px;font-variant-numeric:tabular-nums}.jeda button{min-height:44px}
+.baris{display:flex;align-items:center;gap:8px;margin-top:8px;background:var(--card);border-radius:16px;padding:8px 10px}.baris.on{background:#22a07a33}.baris>span{width:18px;flex:none;font-weight:700}
+.baris label{flex:1;display:flex;align-items:center;gap:4px;min-width:0}.baris em{flex:1;font-style:normal;color:var(--mut);text-align:center}.baris input{width:100%;min-width:0;font-size:20px;text-align:center;padding:8px 2px;border-radius:10px;border:1px solid var(--body);background:var(--bg)}
+.baris button{width:52px;height:48px;flex:none;font-size:20px}.baris.on button{background:#1f8a70;color:#fff}
+#layar .bawah{position:sticky;bottom:0;display:grid;grid-template-columns:1fr 1.4fr;gap:8px;background:var(--bg);padding:10px 0 calc(6px + env(safe-area-inset-bottom))}#layar .bawah button{min-height:52px;font-weight:700}#layar .bawah button:disabled{opacity:.4}
+.pilihm{display:flex;align-items:center;gap:8px;margin:14px 0;text-align:center}.pilihm b{flex:1;font-size:18px}.pilihm small{display:block;font-weight:400}.pilihm button{width:44px;height:44px;padding:0;font-size:22px}
+.hari{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:2px solid transparent;border-radius:18px;padding:10px 12px;margin-top:8px}.hari.kini{border-color:var(--acc)}.hari .t{width:38px;flex:none;text-align:center;font-size:12px;color:var(--mut)}.hari .t b{display:block;font-size:20px;color:var(--fg)}.hari .n{flex:1;min-width:0}.hari .n b,.hari .n small{display:block}.hari .v{flex:none;font-size:20px;color:var(--acc)}`;
+document.head.appendChild(css);
+const base=render;
+render=function(){base();tempel()};
+render();
+})();
