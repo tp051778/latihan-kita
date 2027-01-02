@@ -4,7 +4,7 @@ const T=(a,b)=>lang==='en'?b:a;
 const TULIS=['#cin','#cout','#cundo','[data-h="in"]','[data-h="out"]','[data-pt]','#ptnote','#ptread','#ptsave','[data-prm]','[data-geo]','[data-qopen]','[data-mood]',
  '[data-rep]','[data-ok]','[data-swap]','[data-sets]','[data-del]','[data-change]','[data-undo]','[data-hide]','[data-unhide]','[data-c]','[data-card]','#picker','#fin','#wend','[data-rt]',
  '[data-water]','[data-copy]','[data-addto]','[data-mdel]','[data-menu]','#addbox','#addb','[data-bdel]',
- '[data-step]','[data-ch]','[data-band]','[data-reset]','.h-rest','[data-rreset]'].map(s=>'body.lihat main '+s).join(',');
+ '[data-step]','[data-ch]','[data-band]','[data-reset]','.h-rest','[data-rreset]','#tempat','#mulaimode'].map(s=>'body.lihat main '+s).join(',');
 const css=document.createElement('style');css.textContent=TULIS+`{display:none!important}
 .pasangan{display:flex;gap:12px;align-items:center;background:var(--card);border:2px dashed var(--acc);border-radius:22px;padding:12px 16px;margin:12px 0}.pasangan span{font-size:26px}.pasangan b,.pasangan small{display:block}.pasangan small{color:var(--mut)}.pasangan a{color:var(--acc)}
 body.lihat main input[data-f],body.lihat main input[data-note],body.lihat main #h-name{opacity:.75;pointer-events:none}`;
