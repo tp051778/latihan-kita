@@ -52,7 +52,7 @@ async function story(d){const cv=document.createElement('canvas');cv.width=1080;
  stat.forEach(([v,n],i)=>{const x=80+[0,270,700][i],max=[240,400,220][i];f(32,400);t(n,x,446,'#bcd6ca',max);f(60,800);t(String(v),x,520,'#f2fbf6',max)});
  box(60,570,960,570,'#fdf1e7',48);
  if(B.b){const im=await muat(gambar(B.b,'width="600" height="480"'));g.textAlign='center';f(36,600);t(T('Total yang diangkat setara','Total lifted equals'),540,640,'#5d7068',880);g.drawImage(im,260,660,560,448-58);f(76,800);t(B.teks+'!',540,1108,'#14463a',880);g.textAlign='left'}
- else{const im=await muat(window.kara.mascot(d.w,[],300).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '));g.drawImage(im,390,600,300,402);g.textAlign='center';f(56,800);t(d.set?d.set+T(' set selesai!',' sets done!'):satu(d.km)+' km!',540,1085,'#14463a',880);g.textAlign='left'}
+ else{g.textAlign='center';f(240,800);t('💪',540,860,'#14463a',880);f(56,800);t(d.set?d.set+T(' set selesai!',' sets done!'):satu(d.km)+' km!',540,1085,'#14463a',880);g.textAlign='left'}
  const list=d.ex.slice(0,d.semua?5:6);list.forEach((x,i)=>{const y=1190+i*82;box(60,y,960,70,'#ffffff14',22);f(34,600);t(x.set+' × '+x.n,90,y+47,'#f2fbf6',680);g.textAlign='right';f(34,800);t(x.kg?x.kg+' kg':T('tanpa beban','bodyweight'),990,y+47,'#ffc2a8',210);g.textAlign='left'});
  if(d.ex.length>list.length){f(30,400);t('+'+(d.ex.length-list.length)+T(' gerakan lagi',' more exercises'),90,1630,'#bcd6ca')}
  if(d.semua){const J=jarak(d.semua);box(60,1655,960,130,'#e4573d',30);f(38,800);t('🏃 '+T('Total jalan/lari ','Total walk/run ')+J.total,90,1710,'#fff',900);f(30,600);t(J.teks?J.teks+'!':J.lagi,90,1755,'#fff',900)}
@@ -72,12 +72,12 @@ function buka(s){const d=data(s);if(!(d.set||d.km)||document.getElementById('ang
 window.rayakan=buka;
 
 /* ---- kartu kecil di Latihan dan Beranda ---- */
-function kartu(){const lama=document.getElementById('kangkat');const s=tab==='today'?sel:tab==='home'?today:null,d=s&&data(s);
+function kartu(){const lama=document.getElementById('kangkat');const s=tab==='today'?sel:tab==='prog'?today:null,d=s&&data(s);
  if(!d||!(d.set||d.km)||document.body.classList.contains('lihat')||(typeof boleh==='function'&&dimuat&&!boleh())){if(lama)lama.remove();return}
- const B=d.kg?banding(d.kg):{},k=document.createElement('button');k.id='kangkat';k.className=tab==='home'?'h-w':'c';
+ const B=d.kg?banding(d.kg):{},k=document.createElement('button');k.id='kangkat';k.className=tab==='prog'?'h-w':'c';
  k.innerHTML=(B.b?gambar(B.b,'aria-hidden="true"'):'<span aria-hidden="true">📤</span>')+`<span><b>${B.b?d.kg.toLocaleString(loc())+' kg = '+esc(B.teks):d.set?d.set+T(' set selesai',' sets done'):satu(d.km)+' km'}</b>${d.semua?`<small>🏃 total ${jarak(d.semua).total}${jarak(d.semua).teks?' = '+jarak(d.semua).teks:''}</small>`:''}<small>${T('Lihat dan bagikan ke Story','View and share to Story')} ›</small></span>`;
  k.onclick=()=>buka(s);if(lama){lama.replaceWith(k);return}
- const di=tab==='today'?main.querySelector('#picker'):main.querySelector('.h-check');if(!di)main.append(k);else if(tab==='today')di.before(k);else di.after(k)}
+ const di=tab==='today'?main.querySelector('#picker'):main.querySelector('#allsum');if(di)di.before(k);else main.append(k)}
 function kolomKm(){if(tab!=='today')return;const row=main.querySelector('.set[data-ex="walk"]');if(!row)return;const kosong=row.querySelector('span.mut:not(.pv)');if(!kosong)return;
  const i=document.createElement('input');i.id='walk-km';i.inputMode='decimal';i.placeholder='km';i.maxLength=5;i.setAttribute('aria-label',T('Jarak dalam km','Distance in km'));i.value=(logs[key()]||{}).km||'';i.disabled=!ready||sel>today;
  i.oninput=()=>{const[k,l]=dayDoc(sel),v=parseFloat(i.value.replace(',','.'));if(v>0&&v<=100)l.km=Math.round(v*100)/100;else delete l.km;save(k);kartu()};

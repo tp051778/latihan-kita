@@ -102,6 +102,7 @@ function progress(){if(who2===null)who2=who;const w=who2,all=mine(w),ps=potong()
  <div class="tiles two"><div><small>${T('Sesi','Sessions')}</small><b>${cur.length}</b><small>${diff>=0?'▲':'▼'} ${Math.abs(diff)} ${T('vs bulan lalu','vs last month')}</small></div><div><small>${T('Durasi','Time')}</small><b>${hours(cur.reduce((t,l)=>t+mins(l.clock),0))}</b></div><div><small>Volume</small><b>${fmt(cur.reduce((t,l)=>t+vol(l),0))} kg</b></div><div><small>Set</small><b>${cur.reduce((t,l)=>t+doneSets(l),0)}</b></div></div></div>
  <button class="h-w" id="allsum"><b>${T('Semua data & filter ›','All data & filters ›')}</b></button>`;
  const keep=sRange;sRange=30;$m('#rad').append(kara.radar(w));sRange=keep;
+ if(window.fitStat)$m('#allsum').before(window.fitStat(w));
  const on=(a,f)=>main.querySelectorAll(`[data-${a}]`).forEach(b=>b.onclick=()=>{f(b.getAttribute('data-'+a));keepY()});
  on('pw',v=>{who2=+v;pick_=null});on('rg',v=>{range=+v;pick_=null});on('mt',v=>met=v);on('bar',v=>pick_=+v);on('all',()=>semua=!semua);on('mo',v=>month=iso(new Date(y,mo-1+ +v,1)).slice(0,7));
  main.querySelectorAll('[data-ex2]').forEach(b=>b.onclick=()=>openEx(b.dataset.ex2));
@@ -135,13 +136,12 @@ function home(){const cal=[...main.querySelectorAll('.c')].find(c=>c.querySelect
 
 /* ---- menu bawah ---- */
 function nav(){const on={sum:'prog',ex:'prog',arena:'home',body:'prog'}[tab]||tab;
- $('nav').innerHTML=[['home','🏠',T('Beranda','Home')],['meal','🍽️',T('Makan','Food')],['today','▶',T('Latihan','Train')],['prog','📈',T('Progres','Progress')],['set','⚙️',T('Atur','Settings')]].map(([k,i,n])=>`<button data-tab="${k}" class="${on===k?'on':''}${k==='today'?' play':''}" aria-current="${on===k}"><i aria-hidden="true">${i}</i>${n}</button>`).join('');
+ $('nav').innerHTML=[['home','🏠',T('Hari ini','Today')],['meal','🍽️',T('Makan','Food')],['today','🏋️',T('Latihan','Train')],['prog','📈',T('Progres','Progress')]].map(([k,i,n])=>`<button data-tab="${k}" class="${on===k?'on':''}" aria-current="${on===k}"><i aria-hidden="true">${i}</i>${n}</button>`).join('');
  $('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{const t=b.dataset.tab;if(t==='today'||t==='home')sel=today;if(t==='prog')who2=who;go(t)})}
 
 const css=document.createElement('style');
 css.textContent=`header[hidden]{display:none}main{padding-bottom:190px}#timer{bottom:calc(108px + env(safe-area-inset-bottom))}body:has(>a[aria-label="KaraHomes"]) #timer{bottom:calc(140px + env(safe-area-inset-bottom))}
 #nav{align-items:center}#nav button{min-width:0;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px}#nav button i{font-style:normal;font-size:19px}
-#nav button.play{flex:none;width:68px;height:68px;margin-top:-30px;border-radius:50%;background:var(--acc);color:#fff;border:4px solid var(--bg);justify-content:center}#nav button.play i{font-size:22px}
 #wbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;background:var(--card);border-bottom:3px solid var(--acc);padding:calc(8px + env(safe-area-inset-top)) 12px 8px;margin:0 -16px}
 #wbar div{flex:1;min-width:0}#wbar small{display:block;font-size:11px}#wbar b{font-size:17px;white-space:nowrap}#wend{background:var(--acc);color:#fff;padding:10px 14px;flex:none}
 .set,.shead{display:grid;grid-template-columns:22px minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr) 46px;gap:5px;align-items:center;padding:3px;border-radius:12px}

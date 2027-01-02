@@ -7,7 +7,6 @@ const LATEST=8,STEPS=[
  S('today','main .c:has(.set)',['Latihan','Isi beban dan rep, lalu ketuk ✓. Timer istirahat gerakan itu langsung jalan, dan lamanya bisa diatur per gerakan.'],['Workout','Enter weight and reps, then tap ✓. That exercise’s rest timer starts, and you can set its length.']),
  S('meal','main .c',['Makan','Cari, ketik, atau foto makananmu untuk memantau kalori dan gizi.'],['Meals','Search, type in or photograph your food to track calories and nutrients.']),
  S('prog','.big',['Progres','Grafik, peta otot, dan laporan bulanan kalian berdua.'],['Progress','Charts, muscle map and monthly reports for both of you.']),
- S('set','main .h-w:has(#h-name)',['Atur','Ganti nama, karakter, dan target harian di sini.'],['Settings','Change your name, character and daily targets here.']),
  S('home','.h-check',['Siap latihan! 💪','Itu saja. Selamat latihan berdua.'],['Ready to train! 💪','That is all. Enjoy training together.'])];
 const get=()=>{try{return +localStorage.getItem('lktour')||0}catch(e){return LATEST}};
 const inApp=()=>{try{return navigator.standalone===true||matchMedia('(display-mode: standalone)').matches}catch(e){return false}};
@@ -41,5 +40,8 @@ function show(steps){
 const base=render;
 render=function(){base();if(tab!=='set')return;const d=document.createElement('div');d.className='c';const b=document.createElement('button');
  b.textContent=lang==='en'?'🧭 Take the tour again':'🧭 Ulangi tur';b.onclick=()=>show(STEPS);d.appendChild(b);main.appendChild(d)};
-if(firstInApp()||!get())setTimeout(()=>show(STEPS),700);
+window.turFit=()=>show(STEPS);
+if(location.search.includes('atur'))return;
+if(new URLSearchParams(location.search).get('ke')==='tur')setTimeout(()=>show(STEPS),700);
+else if(firstInApp()||!get())setTimeout(()=>show(STEPS),700);
 })();

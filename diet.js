@@ -58,7 +58,7 @@ function sorotan(p){const a=timbang(),out=[];
 function angka(){const p=profil(),bb=berat(),r=rencana(p,bb,today),jatah=DAY[who][0],makan=masuk(sel),g=gerak(sel),pakai=tambahGerak(p),keluar=r?r.tdee+(pakai?g:0):null;
  return{p,bb,r,jatah,makan,g,pakai,keluar,def:r&&adaMakan(sel)?keluar-makan:null}}
 const jumlahBiasa=s=>BIASA.filter(([id])=>beres(s,id)).length;
-const tigaAngka=a=>kotak([[fmt(a.makan),T('kalori masuk','eaten')],[a.keluar===null?'–':fmt(a.keluar),T('kalori keluar','burned')],[a.def===null?'–':fmt(Math.abs(a.def)),a.def!==null&&a.def<0?'surplus':T('defisit','deficit')]]);
+const tigaAngka=a=>!a.p?kotak([[fmt(a.makan),T('kalori masuk','eaten')],[fmt(a.jatah),T('target','target')],[fmt(a.g),T('kalori gerak','activity')]]):kotak([[fmt(a.makan),T('kalori masuk','eaten')],[a.keluar===null?'–':fmt(a.keluar),T('kalori keluar','burned')],[a.def===null?'–':fmt(Math.abs(a.def)),a.def!==null&&a.def<0?'surplus':T('defisit','deficit')]]);
 const batang=a=>`<div class="dj-bar${a.makan>a.jatah?' lebih':''}" role="progressbar" aria-valuemin="0" aria-valuemax="${a.jatah}" aria-valuenow="${Math.round(a.makan)}"><i style="width:${Math.min(100,a.makan/a.jatah*100)}%"></i></div>
  <p>${a.jatah>=a.makan?T('Sisa '+fmt(a.jatah-a.makan)+' dari target '+fmt(a.jatah)+' kkal',fmt(a.jatah-a.makan)+' of '+fmt(a.jatah)+' kcal left'):T('Lewat '+fmt(a.makan-a.jatah)+' kkal. Santai, besok kita coba lagi 🤗',fmt(a.makan-a.jatah)+' kcal over. Try again tomorrow 🤗')}</p>`;
 /* Beranda */
@@ -66,7 +66,7 @@ function kartuRingkas(){const a=angka(),so=sorotan(a.p);
  return `<div class="c" id="dj-ringkas"><b>${T('Diet hari ini','Diet today')}</b>${tigaAngka(a)}${batang(a)}<small class="mut">${T('Kebiasaan sehat','Healthy habits')} ${jumlahBiasa(sel)}/${BIASA.length}</small>${so.map(x=>`<p>${x}</p>`).join('')}<button data-ke="meal" class="go">${T('Buka catatan makan','Open food log')}</button></div>`}
 /* Makan */
 function kartuDefisit(){const a=angka();
- return `<div class="c" id="dj-defisit"><b>${T('Defisit hari ini','Today’s deficit')}</b>${tigaAngka(a)}${a.p?'':`<p class="mut">${T('Isi profil diet supaya kalori keluar dan defisit terhitung.','Fill in the diet profile to get burned calories and deficit.')}</p><button data-ke="set" class="go">${T('Isi profil diet','Set up diet profile')}</button>`}</div>`}
+ return `<div class="c" id="dj-defisit"><b>${T('Defisit hari ini','Today’s deficit')}</b>${tigaAngka(a)}</div>`}
 const kartuBiasa=()=>`<div class="c" id="dj-biasa"><b>${T('Kebiasaan sehat','Healthy habits')}</b>${BIASA.map(([id,a,b])=>`<label class="dj-cek"><input type="checkbox" data-biasa="${id}"${beres(sel,id)?' checked':''}${id==='water'?' disabled':''}><span>${T(a,b)}${id==='water'?`<small class="mut"> · ${isi(sel).water||0} ${T('gelas, dari hitungan air','cups, from the water count')}</small>`:''}</span></label>`).join('')}</div>`;
 /* Latihan */
 function kartuGerak(){const a=angka();
@@ -75,7 +75,7 @@ function kartuGerak(){const a=angka();
  <select id="dj-met" aria-label="${T('Jenis gerak','Activity')}">${MET.map((m,i)=>`<option value="${i}"${i===pilih?' selected':''}>${T(m[0],m[1])} · ${m[2]} MET</option>`).join('')}</select>
  <div class="dj-dua"><label><small>${T('Durasi (menit)','Minutes')}</small><input class="txt" id="dj-min" inputmode="numeric" value="${menit}"></label><button id="dj-hitung"${a.bb?'':' disabled'}>${T('Tambah','Add')} <b id="dj-kkal"></b></button></div>
  <div class="dj-dua"><label><small>${T('Atau isi sendiri','Or enter your own')}</small><input class="txt" id="dj-nama" maxlength="60" placeholder="${T('Nama kegiatan','Activity name')}" value="${esc(gerakNama)}"></label><label class="dj-kal"><small>kkal</small><input class="txt" id="dj-kal" inputmode="numeric" value="${esc(gerakKal)}"></label><button id="dj-sendiri" aria-label="${T('Tambah kegiatan sendiri','Add own activity')}">＋</button></div>
- <small class="mut">${!a.bb?T('Kalkulator butuh berat badan: isi di Atur > Hitungan diet.','The calculator needs your weight: add it in Settings.'):'MET × '+fmt(a.bb,1)+' kg × '+T('jam','hours')+'. '+(!a.p?'':a.pakai?T('Ditambahkan ke kalori keluar.','Added to calories burned.'):T('Tidak ditambahkan ke kalori keluar, karena level aktivitasmu sudah termasuk olahraga.','Not added to calories burned: your activity level already includes exercise.'))}</small></div>`}
+ <small class="mut">${!a.bb?T('Kalkulator butuh berat badan: isi di Progres > Badan.','The calculator needs your weight: add it in Progress > Body.'):'MET × '+fmt(a.bb,1)+' kg × '+T('jam','hours')+'. '+(!a.p?'':a.pakai?T('Ditambahkan ke kalori keluar.','Added to calories burned.'):T('Tidak ditambahkan ke kalori keluar, karena level aktivitasmu sudah termasuk olahraga.','Not added to calories burned: your activity level already includes exercise.'))}</small></div>`}
 /* Progres */
 function kartuMinggu(){const jatah=DAY[who][0],senin=add(sel,-((dt(sel).getDay()+6)%7)),mg=[0,1,2,3,4,5,6].map(i=>add(senin,i));
  const tercatat=mg.filter(adaMakan),bank=tercatat.reduce((t,s)=>t+jatah-masuk(s),0),lewat=mg.filter(s=>s<=today);
@@ -179,11 +179,10 @@ addEventListener('scroll',()=>atas.classList.toggle('tampil',scrollY>600),{passi
    Punya pasangan tidak diberi kartu apa pun (jaga.js menampilkan ringkasannya). */
 function tempelDiet(){
  const tambah=(h,sesudah)=>{const d=document.createElement('div');d.innerHTML=h;const e=d.firstElementChild;if(sesudah)sesudah.after(e);else main.appendChild(e)};
- if(tab==='home')tambah(kartuRingkas(),main.querySelector('.h-grid'));
- else if(tab==='meal'){tambah(kartuDefisit(),main.querySelector('.c'));tambah(kartuBiasa())}
+ if(tab==='meal'){if(profil())tambah(kartuDefisit(),main.querySelector('.c'));tambah(kartuBiasa())}
  else if(tab==='today')tambah(kartuGerak());
- else if(tab==='prog'){const o=main.querySelector('[data-pw].on');if(!o||+o.dataset.pw===who)tambah(kartuMinggu())}
- else if(tab==='set'){tambah(kartuHitung(),main.firstElementChild);tambah(kartuCadangan())}
+ else if(tab==='prog'){const o=main.querySelector('[data-pw].on');if(!o||+o.dataset.pw===who){const e=main.querySelector('#allsum');tambah(kartuRingkas());tambah(kartuMinggu());if(e)main.append(e)}}
+ else if(tab==='set')tambah(kartuCadangan())
  else return;
  pasang()}
 const base=render;

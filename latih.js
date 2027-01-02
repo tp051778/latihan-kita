@@ -83,6 +83,28 @@ const EXTRA=Object.fromEntries([
 ['x_chestopen','Chest Stretch (kusen pintu)','regang','chest sho','Lengan bawah di kusen pintu, maju satu langkah sampai dada terasa tertarik, tahan 30 detik.','Forearm on a door frame, step forward until your chest stretches, hold 30 seconds.','Bahu naik;Punggung melengkung;Memaksa sampai nyeri','Shrugging;Arching your back;Pushing into pain'],
 ['x_lat','Lat Stretch','regang','back','Pegang tiang atau meja, dorong pinggul ke belakang, dada turun, tahan 30 detik.','Hold a post or table, push your hips back and let your chest drop, hold 30 seconds.','Punggung membulat;Bahu tegang;Memantul','Rounding your back;Tense shoulders;Bouncing']
 ].map(a=>[a[0],{n:a[1],jenis:a[2],m:a[3].split(' ').filter(k=>k!=='back'||a[0]!=='x_catcow'),cara:[a[4],a[5]],salah:[a[6],a[7]]}]));
+/* ---- peragaan gerakan tutor (mesin, kardio, peregangan) ---- */
+const mesin=(x,y)=>Q(x,y,16,182-y,'#8a93a6'),pegang=J=>C(J.w1,5,'#59647a');
+d('x_asspull',{h:[112,112],t:2,f:[84,164],fa:150,m:[122,18]},{h:[112,88],f:[86,140],m:[124,26]},J=>({back:L([[122,14],[160,14],[160,182]],'#8a93a6',6)+Q(J.h[0]-34,J.h[1]+50,40,8),front:L([[110,J.w1[1]],[140,J.w1[1]]],'#59647a',5)}));
+d('x_assdip',{h:[112,104],t:10,f:[84,156],fa:150,m:[118,104],eb:1},{h:[112,126],t:16,f:[84,176]},J=>({back:L([[120,106],[164,106],[164,182]],'#8a93a6',6)+Q(J.h[0]-34,J.h[1]+50,40,8),front:L([[102,106],[136,106]],'#59647a',5)}));
+d('x_chest',{h:[92,140],t:-6,f:[134,175],m:[108,104],eb:1},{m:[138,96]},J=>({back:seat(92,140)+L([[74,84],[82,140]],'#8a93a6',10),front:pegang(J)+L([J.w1,[178,150]],'#8a93a6',3)}));
+d('x_shoulder',{h:[100,140],t:-3,f:[140,175],m:[116,86]},{m:[108,40]},J=>({back:seat(100,140)+L([[82,82],[90,140]],'#8a93a6',10),front:pegang(J)+L([J.w1,[62,150]],'#8a93a6',3)}));
+const pec={hy:132,sy:84,f:[136,176],k:[137,140]};
+d('x_pecdeck',{...pec,m:[176,82],e:[163,92]},{m:[127,82],e:[150,96]},J=>({back:Q(98,74,44,66,'#8a93a655')+Q(92,136,56,9),front:C(J.w0,5,'#59647a')+C(J.w1,5,'#59647a')}),'front');
+const roda=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#8a93a6" stroke-width="5"/>`;
+d('x_bike',{h:[92,112],t:38,f:[118,164],g:[142,140],m:[150,104]},{f:[142,140],g:[118,164]},J=>({back:roda(130,152,20)+L([[92,124],[130,152],[152,104]],'#8a93a6',6)+Q(76,118,30,7),front:C(J.w1,5,'#59647a')}));
+d('x_elliptical',{h:[112,98],t:10,f:[136,168],g:[90,158],m:[152,74],n:[118,92]},{f:[90,158],g:[136,168],m:[118,92],n:[152,74]},J=>({back:roda(64,160,18)+L([[64,160],[196,170]],'#8a93a6',6)+mesin(172,80),front:L([J.w1,[170,170]],'#59647a',4)}));
+d('x_rower',{h:[118,152],t:20,f:[164,158],fa:-70,m:[164,112]},{h:[84,152],t:-16,m:[92,126]},J=>({back:L([[40,168],[196,168]],'#8a93a6',7)+Q(J.h[0]-14,156,28,8),front:cable([204,140],J.w1)}));
+d('x_stairs',{h:[112,90],t:12,f:[136,148],g:[100,172],m:[142,100]},{f:[100,172],g:[136,148]},J=>({back:L([[70,184],[100,184],[100,172],[136,172],[136,156],[170,156],[170,140],[196,140]],'#8a93a6',6),front:L([[120,110],[196,70]],'#59647a',4)}));
+const pr={hy:96,f:[130,175]};
+d('x_armcircle',{...pr,m:[188,40],e:[163,46]},{m:[186,66],e:[163,58]},null,'front');
+d('x_catcow',{h:[92,132],t:104,f:[54,174],fa:180,m:[140,174],hd:28},{h:[92,130],t:78,hd:-30});
+d('x_hipflex',{h:[104,126],t:-2,f:[146,174],g:[66,172],gb:1,gfa:180,m:[116,122]},{h:[118,130],t:-8,f:[150,174],m:[130,124]});
+d('x_hamstring',{h:[104,100],t:10,f:[146,172],fa:-55,g:[104,175],m:[122,110]},{t:60,m:[140,132]});
+d('x_figure4',{h:[116,166],t:-90,f:[150,130],g:[160,140],gb:-1,m:[120,150]},{f:[132,112],g:[142,122],m:[136,128]},()=>({back:Q(20,174,190,8)}));
+d('x_chestopen',{...S,m:[92,50],eb:1},{h:[122,98],t:6,f:[140,175],g:[100,175],m:[90,52]},()=>({back:Q(74,16,10,168)}));
+d('x_lat',{...S,m:[146,90]},{h:[92,106],t:80,m:[166,104]},()=>({back:Q(168,92,8,92)}));
+for(const id in EXTRA)XM[id]=EXTRA[id].m;
 const JENIS={mesin:['Mesin','Machine'],barbel:['Barbel','Barbell'],dumbel:['Dumbel','Dumbbell'],badan:['Beban badan','Bodyweight'],kardio:['Kardio','Cardio'],regang:['Peregangan','Stretch']};
 const GOL={mesin:'legpress legcurl calf cablerow pulldown facepull pushdown legext abduct adduct straight reardelt triext',barbel:'squat rdl_bb bench_bb press_bb thrust_bb row_bb curl',dumbel:'goblet rdl_db bench_db press_db lateral hammer thrust_db split row_db incline',kardio:'walk'};
 const jenis=id=>EXTRA[id]?EXTRA[id].jenis:Object.keys(GOL).find(j=>GOL[j].split(' ').includes(id))||'badan';
@@ -90,7 +112,7 @@ const OTOT={chest:['Dada','Chest'],sho:['Bahu','Shoulders'],bi:['Bisep','Biceps'
 const otot=id=>((E[id]||EXTRA[id]).m||[]).map(m=>OTOT[m]?T(...OTOT[m]):'').filter(Boolean).join(', ');
 const judul=id=>id==='walk'?T('Jalan incline di treadmill','Incline treadmill walk'):nama(id);
 const semuaGerak=()=>[...Object.keys(E).filter(i=>!i.startsWith('c_')),...Object.keys(EXTRA)].sort((a,b)=>judul(a).localeCompare(judul(b)));
-const gambarKecil=id=>(E[id]&&frame(id,0))||`<span>${{mesin:'🏋️',kardio:'🏃',regang:'🧘'}[jenis(id)]||'💪'}</span>`;
+const gambarKecil=id=>frame(id,0)||`<span>${{mesin:'🏋️',kardio:'🏃',regang:'🧘'}[jenis(id)]||'💪'}</span>`;
 let cariT='',saringT='';
 const cocok=id=>{if(saringT&&jenis(id)!==saringT)return false;const teks=(judul(id)+' '+nama(id)+' '+T(...JENIS[jenis(id)])+' '+otot(id)).toLowerCase();return cariT.toLowerCase().split(/\s+/).every(k=>teks.includes(k))};
 function tutor(){const box=buka(T('Tutor gerakan','Exercise tutor'));
@@ -106,7 +128,7 @@ function tutor(){const box=buka(T('Tutor gerakan','Exercise tutor'));
  daftar()}
 function rinci(id,y){const box=buka(judul(id)),x=EXTRA[id],n=lang==='en'?1:0,cara=x?x.cara[n]:(HOW[id]||[])[n],s=x?x.salah[n]:(SALAH[id]||[])[n];
  box.innerHTML=`<div class="atas"><button data-m="b" aria-label="${T('Kembali ke daftar','Back to the list')}">‹</button><span>${T(...JENIS[jenis(id)])}</span></div>
- <h2>${esc(judul(id))}</h2><div class="sasaran">${esc(otot(id))}</div>${E[id]&&frame(id,0)?`<div class="fig">${frame(id,0)}</div>`:''}
+ <h2>${esc(judul(id))}</h2><div class="sasaran">${esc(otot(id))}</div>${frame(id,0)?`<div class="fig">${frame(id,0)}</div><small class="mut">${T('Warna merah = otot yang bekerja.','Red = working muscles.')}</small>`:''}
  <div class="c">${cara?`<b>${T('Cara melakukan','How to do it')}</b><p>${cara}</p>`:''}${s?`<b>${T('Kesalahan umum','Common mistakes')}</b><ul class="salah">${s.split(';').map(v=>`<li>${v}</li>`).join('')}</ul>`:''}${video(id)}</div>`;
  box.querySelector('[data-m="b"]').onclick=()=>{tutor();$('layar').scrollTop=y};
  const f=box.querySelector('.fig');if(f&&!still){const a=ms=>{if(!f.isConnected)return;f.innerHTML=frame(id,(1-Math.cos(ms/3200*2*Math.PI))/2);putar=requestAnimationFrame(a)};putar=requestAnimationFrame(a)}}
