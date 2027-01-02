@@ -1,4 +1,4 @@
-/* Mode latihan satu gerakan per layar, kesalahan umum + video, tombol Gym/Rumah, rencana seminggu.
+/* Mode latihan satu gerakan per layar, kesalahan umum + video, tombol Gym/Rumah, rencana seminggu, tutor gerakan.
    Catatan set tetap ditulis lewat baris set di halaman Latihan, jadi sinkron dan izin edit tidak berubah. */
 (()=>{
 const T=(a,b)=>lang==='en'?b:a,loc=()=>lang==='en'?'en-GB':'id-ID';
@@ -57,7 +57,60 @@ pike:['Pinggul turun jadi push up biasa;Siku melebar;Kepala dihentak ke lantai',
 ytw:['Leher mendongak;Dihentak;Bahu naik ke telinga','Craning your neck;Jerking;Shrugging'],
 walk:['Pegangan di treadmill;Langsung cepat tanpa pemanasan;Badan membungkuk','Holding the rails;Starting fast;Hunching over']};
 const salah=id=>{const s=SALAH[id];return s?`<ul class="salah">${s[lang==='en'?1:0].split(';').map(x=>`<li>${x}</li>`).join('')}</ul>`:''};
-const video=id=>E[id]&&!id.startsWith('c_')?`<a class="vid" href="https://www.youtube.com/results?search_query=${encodeURIComponent(E[id].n.replace(/\(.*?\)/g,'').trim()+' proper form')}" target="_blank" rel="noopener noreferrer">▶ ${T('Cari videonya di YouTube','Find videos on YouTube')}</a>`:'';
+/* video peragaan: judul dicocokkan lewat hasil pencarian; belum ditonton satu per satu */
+const VID=Object.fromEntries(`goblet JO7D6GJ98wY,squat VCYWKVzbZZk,rdl_db hQgFixeXdZo,rdl_bb u87dwyD3EL0,legpress oB3lpMSis_4,legcurl xeqEeB2MHLQ,calf OMUvfMZOcSA,deadbug bxn9FBrt4-A,plank BQu26ABuVS0,bench_db EPsJ9cH9o_c,bench_bb 5jEF2kIHFVs,cablerow f_r95UajQcg,pulldown AKl1em_pH_c,press_db 8kwDkC8JhdY,press_bb GlyABLsPk-Q,lateral Y29xKcze8Ik,facepull 4CXhdbWOdzQ,pushdown npoEt19F3Mk,hammer CFBZ4jN1CMI,thrust_db nIkB9vckPHU,thrust_bb mvBTGx5zu5I,split 8pDBvazC5fc,legext F1JfmctnmTE,backext 7Z-FQ_yA7uM,abduct tOnkiD59rp0,adduct cdTjlQ_IFqk,sideplank oEs8ZvVDOzI,row_db VLP1J20SPO4,row_bb YcK7pyFXmWk,incline sDPAGS5n9bw,straight o6LIKji8TCk,reardelt p4JYxOddrQk,curl dIAxyJimXnA,triext hzALkeq748Y,birddog ZdAHe9_HeEw,mountain re3dtmzGCOc,superman z6PJMT2y8GQ,bridge n6JiF2jp2Ns,bwsquat RClKKQqsvXA,pushup zF0jbubK_jU,invrow Ckq4AocVupo,lunge 94AXT7D3bKY,dips zSzrmJhVseY,sumo ksmxuw3JDbQ,slrdl g8Md52GzVpQ,slbridge mB8apVKUWr8,calfbw rbvyXV1uHhY,pike XckEEwa1BPI,ytw 8gBSQQSqXTg,walk Ii71nAaRc_8,x_asspull smTsQQ1v8YY,x_assdip 8NDyPgEy84E,x_chest mlXTzUUR9AE,x_shoulder 266eBKCuJ3Q,x_pecdeck JYmszQs-mRs,x_bike MaI2Y9pLDJc,x_elliptical vzYYfLa_Azg,x_rower Hw4pt9oXu_o,x_stairs ST-5lD69XqU,x_armcircle RN40wyH6x9o,x_catcow IPEXJ4FHDXQ,x_hipflex YNGsJ6kA75U,x_hamstring 2s2t3mEYZNo,x_figure4 -yloJOa1x1I,x_chestopen YAtrTy1C2Fs,x_lat D6CAdPeUgQo`.split(',').map(x=>x.split(' ')));
+const nama=id=>(E[id]||EXTRA[id]||{}).n||'';
+const video=id=>{if(!E[id]&&!EXTRA[id]||id.startsWith('c_'))return'';const cari=`https://www.youtube.com/results?search_query=${encodeURIComponent(nama(id).replace(/\(.*?\)/g,'').trim()+' proper form')}`,a=(u,t,k)=>`<a class="${k}" href="${u}" target="_blank" rel="noopener noreferrer">${t}</a>`;
+ return VID[id]?a('https://www.youtube.com/watch?v='+VID[id],'▶ '+T('Tonton peragaannya (YouTube)','Watch a demo (YouTube)'),'vid')+a(cari,T('Cari video lain','Find other videos'),'lain'):a(cari,'▶ '+T('Cari videonya di YouTube','Find videos on YouTube'),'vid')};
+
+/* ---- tutor: gerakan yang hanya untuk dipelajari (tidak masuk catatan latihan) ---- */
+/* [id, nama, jenis, otot, cara id, cara en, salah id, salah en] */
+const EXTRA=Object.fromEntries([
+['x_asspull','Assisted Pull-Up','mesin','back bi','Pilih beban bantuan (makin besar makin ringan). Berlutut di bantalan, tarik sampai dagu melewati pegangan, turun pelan.','Pick the assistance weight (more is easier). Kneel on the pad, pull until your chin clears the handles, lower slowly.','Badan mengayun;Bahu naik ke telinga;Turun dijatuhkan','Swinging;Shrugging;Dropping down'],
+['x_assdip','Assisted Dip','mesin','tri chest','Pilih beban bantuan, berlutut di bantalan. Turunkan sampai siku sekitar 90 derajat, dorong naik.','Pick the assistance weight and kneel on the pad. Lower to about 90 degrees at the elbow, press up.','Turun terlalu dalam;Bahu naik;Siku melebar','Going too deep;Shrugging;Elbows flaring'],
+['x_chest','Chest Press (Mesin)','mesin','chest tri','Atur kursi sampai pegangan setinggi dada. Dorong ke depan tanpa mengunci siku, kembali pelan.','Set the seat so the handles are at chest height. Press without locking your elbows, return slowly.','Kursi terlalu rendah atau tinggi;Punggung lepas dari sandaran;Siku dikunci','Seat too low or high;Back leaving the pad;Locking elbows'],
+['x_shoulder','Shoulder Press (Mesin)','mesin','sho tri','Atur kursi sampai pegangan setinggi bahu. Dorong ke atas, turunkan pelan.','Set the seat so the handles are at shoulder height. Press up, lower slowly.','Punggung melengkung;Bahu naik;Turun terlalu cepat','Arching your back;Shrugging;Dropping fast'],
+['x_pecdeck','Pec Deck (Chest Fly Mesin)','mesin','chest','Punggung menempel, siku sedikit ditekuk. Satukan tangan di depan dada, buka pelan.','Back on the pad, elbows soft. Bring your hands together in front of your chest, open slowly.','Membuka terlalu jauh;Bahu maju;Beban dihentak','Opening too far;Shoulders rolling forward;Jerking the weight'],
+['x_bike','Sepeda Statis','kardio','quad ham calf','Tinggi sadel setinggi pinggul saat berdiri di sampingnya. Kayuh santai dulu, lalu atur beban.','Set the saddle at hip height when standing beside it. Start easy, then add resistance.','Sadel terlalu rendah;Bertumpu di tangan;Beban terlalu berat dari awal','Saddle too low;Leaning on your hands;Too much resistance at the start'],
+['x_elliptical','Elliptical','kardio','quad glute calf','Naik sambil pegang pegangan diam. Gerakkan kaki halus, badan tegak, baru pakai pegangan gerak.','Step on holding the fixed handles. Move smoothly with a tall torso, then use the moving handles.','Membungkuk;Bertumpu di pegangan;Hanya ujung kaki yang menapak','Hunching;Leaning on the handles;Staying on your toes'],
+['x_rower','Rowing Machine','kardio','back quad glute','Urutan tarik: dorong kaki, condongkan badan sedikit ke belakang, baru tarik tangan. Kembali dengan urutan terbalik.','Drive with your legs, lean back slightly, then pull with your arms. Reverse the order on the way back.','Menarik pakai tangan dulu;Punggung membulat;Terburu-buru saat kembali','Pulling with arms first;Rounding your back;Rushing the return'],
+['x_stairs','Stair Climber','kardio','quad glute calf','Mulai dari kecepatan rendah, injak penuh, badan tegak. Pegangan hanya untuk keseimbangan.','Start slow, step with your whole foot, stand tall. Use the rails only for balance.','Bertumpu di pegangan;Jinjit;Membungkuk','Leaning on the rails;Tiptoeing;Hunching'],
+['x_armcircle','Arm Circles','regang','sho','Tangan lurus ke samping, putar kecil lalu makin besar, ke depan dan ke belakang.','Arms out to the sides, make small then bigger circles, forwards and backwards.','Bahu naik;Putaran terlalu cepat;Punggung melengkung','Shrugging;Circling too fast;Arching your back'],
+['x_catcow','Cat-Cow','regang','low back abs','Merangkak, lengkungkan punggung ke atas, lalu turunkan perut perlahan sambil bernapas.','On all fours, round your back up, then let your belly sink, moving with your breath.','Gerak terburu-buru;Leher dipaksa;Menahan napas','Rushing;Forcing your neck;Holding your breath'],
+['x_hipflex','Hip Flexor Stretch (berlutut)','regang','quad','Satu lutut di lantai, kaki lain di depan. Dorong pinggul maju sambil menekan bokong, tahan 30 detik.','One knee down, other foot forward. Push your hips forward while squeezing the glute, hold 30 seconds.','Punggung melengkung;Lutut depan jauh melewati kaki;Memantul','Arching your back;Front knee far past the foot;Bouncing'],
+['x_hamstring','Hamstring Stretch (berdiri)','regang','ham','Tumit di depan, kaki lurus, condongkan badan dari pinggul sampai terasa tertarik, tahan 30 detik.','Heel forward with a straight leg, hinge from the hips until you feel a stretch, hold 30 seconds.','Punggung membulat;Memantul;Memaksa sampai nyeri','Rounding your back;Bouncing;Pushing into pain'],
+['x_figure4','Figure 4 Stretch','regang','glute','Telentang, pergelangan kaki di atas lutut seberang, tarik paha ke dada, tahan 30 detik per sisi.','Lie on your back, ankle over the opposite knee, pull the thigh to your chest, hold 30 seconds per side.','Kepala dan bahu terangkat;Lutut dipaksa;Menahan napas','Head and shoulders lifting;Forcing the knee;Holding your breath'],
+['x_chestopen','Chest Stretch (kusen pintu)','regang','chest sho','Lengan bawah di kusen pintu, maju satu langkah sampai dada terasa tertarik, tahan 30 detik.','Forearm on a door frame, step forward until your chest stretches, hold 30 seconds.','Bahu naik;Punggung melengkung;Memaksa sampai nyeri','Shrugging;Arching your back;Pushing into pain'],
+['x_lat','Lat Stretch','regang','back','Pegang tiang atau meja, dorong pinggul ke belakang, dada turun, tahan 30 detik.','Hold a post or table, push your hips back and let your chest drop, hold 30 seconds.','Punggung membulat;Bahu tegang;Memantul','Rounding your back;Tense shoulders;Bouncing']
+].map(a=>[a[0],{n:a[1],jenis:a[2],m:a[3].split(' ').filter(k=>k!=='back'||a[0]!=='x_catcow'),cara:[a[4],a[5]],salah:[a[6],a[7]]}]));
+const JENIS={mesin:['Mesin','Machine'],barbel:['Barbel','Barbell'],dumbel:['Dumbel','Dumbbell'],badan:['Beban badan','Bodyweight'],kardio:['Kardio','Cardio'],regang:['Peregangan','Stretch']};
+const GOL={mesin:'legpress legcurl calf cablerow pulldown facepull pushdown legext abduct adduct straight reardelt triext',barbel:'squat rdl_bb bench_bb press_bb thrust_bb row_bb curl',dumbel:'goblet rdl_db bench_db press_db lateral hammer thrust_db split row_db incline',kardio:'walk'};
+const jenis=id=>EXTRA[id]?EXTRA[id].jenis:Object.keys(GOL).find(j=>GOL[j].split(' ').includes(id))||'badan';
+const OTOT={chest:['Dada','Chest'],sho:['Bahu','Shoulders'],bi:['Bisep','Biceps'],tri:['Trisep','Triceps'],abs:['Perut','Abs'],back:['Punggung','Back'],low:['Pinggang','Lower back'],glute:['Bokong','Glutes'],quad:['Paha depan','Quads'],ham:['Paha belakang','Hamstrings'],add:['Paha dalam','Inner thighs'],calf:['Betis','Calves']};
+const otot=id=>((E[id]||EXTRA[id]).m||[]).map(m=>OTOT[m]?T(...OTOT[m]):'').filter(Boolean).join(', ');
+const judul=id=>id==='walk'?T('Jalan incline di treadmill','Incline treadmill walk'):nama(id);
+const semuaGerak=()=>[...Object.keys(E).filter(i=>!i.startsWith('c_')),...Object.keys(EXTRA)].sort((a,b)=>judul(a).localeCompare(judul(b)));
+const gambarKecil=id=>(E[id]&&frame(id,0))||`<span>${{mesin:'🏋️',kardio:'🏃',regang:'🧘'}[jenis(id)]||'💪'}</span>`;
+let cariT='',saringT='';
+const cocok=id=>{if(saringT&&jenis(id)!==saringT)return false;const teks=(judul(id)+' '+nama(id)+' '+T(...JENIS[jenis(id)])+' '+otot(id)).toLowerCase();return cariT.toLowerCase().split(/\s+/).every(k=>teks.includes(k))};
+function tutor(){const box=buka(T('Tutor gerakan','Exercise tutor'));
+ box.innerHTML=`<div class="atas"><button data-m="x" aria-label="${T('Tutup','Close')}">✕</button><span>📚 ${T('Tutor gerakan','Exercise tutor')}</span></div>
+ <input class="txt" id="tcari" type="search" autocomplete="off" placeholder="${T('Cari nama atau otot, mis. dada','Search a name or muscle')}" value="${esc(cariT)}" aria-label="${T('Cari gerakan','Search exercises')}">
+ <select id="tsaring" aria-label="${T('Jenis','Type')}"><option value="">${T('Semua jenis','All types')}</option>${Object.entries(JENIS).map(([k,v])=>`<option value="${k}"${saringT===k?' selected':''}>${T(...v)}</option>`).join('')}</select>
+ <p class="mut" id="tjml" role="status"></p><div id="tdaftar"></div>`;
+ const daftar=()=>{const a=semuaGerak().filter(cocok);box.querySelector('#tjml').textContent=a.length+T(' gerakan',' exercises');
+  box.querySelector('#tdaftar').innerHTML=a.length?a.map(id=>`<button class="tr" data-t="${id}"><span class="g">${gambarKecil(id)}</span><span class="n"><b>${esc(judul(id))}</b><small>${T(...JENIS[jenis(id)])}</small></span><span class="v">›</span></button>`).join(''):`<div class="c">${T('Tidak ketemu. Coba kata lain atau pilih Semua jenis.','Nothing found. Try another word or All types.')}</div>`;
+  box.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const y=box.parentNode.scrollTop;rinci(b.dataset.t,y)})};
+ box.querySelector('[data-m="x"]').onclick=tutup;
+ box.querySelector('#tcari').oninput=e=>{cariT=e.target.value;daftar()};box.querySelector('#tsaring').onchange=e=>{saringT=e.target.value;daftar()};
+ daftar()}
+function rinci(id,y){const box=buka(judul(id)),x=EXTRA[id],n=lang==='en'?1:0,cara=x?x.cara[n]:(HOW[id]||[])[n],s=x?x.salah[n]:(SALAH[id]||[])[n];
+ box.innerHTML=`<div class="atas"><button data-m="b" aria-label="${T('Kembali ke daftar','Back to the list')}">‹</button><span>${T(...JENIS[jenis(id)])}</span></div>
+ <h2>${esc(judul(id))}</h2><div class="sasaran">${esc(otot(id))}</div>${E[id]&&frame(id,0)?`<div class="fig">${frame(id,0)}</div>`:''}
+ <div class="c">${cara?`<b>${T('Cara melakukan','How to do it')}</b><p>${cara}</p>`:''}${s?`<b>${T('Kesalahan umum','Common mistakes')}</b><ul class="salah">${s.split(';').map(v=>`<li>${v}</li>`).join('')}</ul>`:''}${video(id)}</div>`;
+ box.querySelector('[data-m="b"]').onclick=()=>{tutor();$('layar').scrollTop=y};
+ const f=box.querySelector('.fig');if(f&&!still){const a=ms=>{if(!f.isConnected)return;f.innerHTML=frame(id,(1-Math.cos(ms/3200*2*Math.PI))/2);putar=requestAnimationFrame(a)};putar=requestAnimationFrame(a)}}
+
 const tips=id=>(SALAH[id]?`<b>${T('Kesalahan umum','Common mistakes')}</b>${salah(id)}`:'')+video(id);
 
 const baris=id=>[...main.querySelectorAll('.set')].filter(r=>r.dataset.ex===id);
@@ -113,22 +166,25 @@ function minggu(geser){const senin=add(monday(today),7*geser),box=buka(T('Rencan
  box.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{tutup();sel=b.dataset.h;tab='today';draft=null;changing=null;render();scrollTo(0,0)})}
 
 /* ---- tempel ke halaman ---- */
+const tombolTutor=()=>{const b=el(`<button id="tutor" class="go">📚 ${T('Tutor gerakan','Exercise tutor')}</button>`);b.onclick=tutor;return b};
 const tombolMinggu=()=>{const b=el(`<button id="rencana" class="go">🗓️ ${T('Rencana seminggu','Week plan')}</button>`);b.onclick=()=>minggu(Math.round((dt(monday(sel))-dt(monday(today)))/6048e5));return b};
 function tempel(){
- if(tab==='home'){const a=main.querySelector('.h-today');if(a)a.after(tombolMinggu())}
+ if(tab==='home'){const a=main.querySelector('.h-today');if(a)a.after(tombolMinggu(),tombolTutor())}
  if(tab==='today'){const l=logs[key()]||{},pt=l.clock&&l.clock.pt,awal=main.querySelector('.set[data-ex]');
   const atas=[];
   if(!pt&&(planFor(sel)||awal)){const kunci=tercentang(l),t=el(`<div id="tempat" class="c"><div class="dua"><button data-r="0" class="${l.home?'':'on'}" aria-pressed="${!l.home}">🏋️ Gym</button><button data-r="1" class="${l.home?'on':''}" aria-pressed="${!!l.home}">🏠 ${T('Rumah','Home')}</button></div>${kunci?`<small>${T('Sudah ada set dicentang. Lepas centangnya dulu kalau mau ganti tempat.','A set is already ticked. Untick it to switch.')}</small>`:l.home?`<small>${T('Gerakan diganti versi tanpa alat gym. Untuk Inverted Row pakai meja yang kokoh.','Swapped to no-equipment moves. Use a sturdy table for Inverted Row.')}</small>`:''}</div>`);
    t.querySelectorAll('[data-r]').forEach(b=>{b.disabled=kunci;b.onclick=()=>{if(!ready||!boleh()||tercentang(logs[key()]))return;const[k,d]=dayDoc(sel);if(b.dataset.r==='1')d.home=true;else delete d.home;save(k);segar()}});atas.push(t)}
   if(awal&&sel<=today){const b=el(`<button id="mulaimode" class="go on">▶ ${T('Mode latihan (satu per satu)','Workout mode (one at a time)')}</button>`);b.onclick=mulai;atas.push(b)}
-  atas.push(tombolMinggu());
+  atas.push(tombolMinggu(),tombolTutor());
   const st=$('st');if(st)st.after(...atas);else main.prepend(...atas);
   main.querySelectorAll('details[data-x]').forEach(d=>{const id=d.dataset.x;if(E[id]&&!d.querySelector('.salah,.vid')){const x=el(`<div class="tips">${tips(id)}</div>`),c=d.querySelector('.chips');if(x)c?c.before(x):d.append(x)}})}
  // halaman detail gerakan, tab cara melakukan
  if(tab==='ex'&&!main.querySelector('.raksasa')){const f=main.querySelector('.c [data-fig]');if(f&&E[f.dataset.fig])f.parentNode.append(el(`<div class="tips">${tips(f.dataset.fig)}</div>`))}}
 
 const css=document.createElement('style');
-css.textContent=`#rencana,#mulaimode{margin:6px 0;font-weight:700;border-radius:18px;min-height:48px}#rencana{background:var(--card)}#mulaimode{background:var(--acc);color:#fff}
+css.textContent=`#rencana,#mulaimode{margin:6px 0;font-weight:700;border-radius:18px;min-height:48px}#rencana,#tutor{background:var(--card)}#tutor{margin:6px 0;font-weight:700;border-radius:18px;min-height:48px}
+.lain{display:block;font-size:13px;color:var(--mut);padding:6px 0}#tsaring{margin-top:8px}
+.tr{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border-radius:18px;padding:8px 12px;margin-top:8px}.tr .g{width:64px;height:54px;flex:none;background:#fdf1e7;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px}.tr .g svg{width:100%;height:100%}.tr .n{flex:1;min-width:0}.tr .n b,.tr .n small{display:block}.tr .v{flex:none;font-size:20px;color:var(--acc)}#mulaimode{background:var(--acc);color:#fff}
 .dua{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dua button{min-height:44px}#tempat small{display:block;margin-top:8px}#tempat button:disabled{opacity:.55}
 .salah{margin:6px 0;padding-left:20px}.vid{display:inline-block;margin:6px 0;color:var(--acc);font-weight:700;padding:6px 0}.tips{margin-top:8px}
 body.penuh{overflow:hidden}#layar{position:fixed;inset:0;z-index:70;background:var(--bg);color:var(--fg);overflow-y:auto;overscroll-behavior:contain}
